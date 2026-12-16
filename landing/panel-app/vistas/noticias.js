@@ -7,7 +7,20 @@
   var estado = { cat: "Todas", q: "", abierta: null, robot: null };
   var repintar = null;
 
-  var COLOR = { "Clima": "var(--cielo)", "Café": "var(--musgo)", "Tecnología": "var(--lima)", "Mercado": "var(--helecho)", "Plagas": "var(--teja)" };
+  var COLOR = { "Clima": "var(--cielo)", "Café": "var(--musgo)", "Tecnología": "var(--lima)", "Mercado": "var(--helecho)", "Plagas": "var(--tinta)" };
+  var SLUG = { "Clima": "clima", "Café": "cafe", "Tecnología": "tec", "Mercado": "mercado", "Plagas": "plagas" };
+  // Ilustraciones por categoría (trazo con atributos para que se vea igual en cualquier render)
+  var DIB = {
+    clima: '<path d="M18 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 8 8 0 0 0-1 18z"/><path d="M22 42l-2 5M30 42l-2 5M38 42l-2 5"/>',
+    cafe: '<ellipse cx="30" cy="28" rx="11" ry="15" transform="rotate(-28 30 28)"/><path d="M23 39c6-5 8-15 14-22"/>',
+    tec: '<rect x="17" y="17" width="26" height="26" rx="5"/><rect x="24" y="24" width="12" height="12" rx="2"/><path d="M24 11v6M36 11v6M24 43v6M36 43v6M11 24h6M11 36h6M43 24h6M43 36h6"/>',
+    mercado: '<path d="M10 44l11-12 8 7 15-17"/><path d="M36 22h8v8"/><path d="M10 50h40"/>',
+    plagas: '<path d="M30 46c-7 0-11-6-11-13s4-13 11-13 11 6 11 13-4 13-11 13z"/><path d="M30 20v26M22 14l4 6M38 14l-4 6M19 30h-7M41 30h7M20 39l-6 4M40 39l6 4"/>'
+  };
+  var TRAZO = { clima: "#5b7f95", cafe: "#d3ea6a", tec: "#24391a", mercado: "#5f7f2b", plagas: "#17200f" };
+  function dib(n, cls, trazo){ var k = SLUG[n.cat] || "mercado";
+    return '<svg class="' + cls + '" viewBox="0 0 60 60" fill="none" stroke="' + (trazo || TRAZO[k]) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DIB[k] + "</svg>"; }
+  function contar(c){ return AG.noticias.filter(function(n){ return c === "Todas" || n.cat === c; }).length; }
 
   // Datos de ejemplo propios de esta vista: robots a los que toca cada noticia y el texto completo
   var EXTRA = {
@@ -165,7 +178,7 @@
         var cats = ["Todas"].concat(categorias()), g = nGuardadas();
         $(".vn-chips").innerHTML = cats.map(function(c){
           var on = estado.cat === c;
-          return '<button class="chip' + (on ? " on" : "") + '" type="button" data-cat="' + AG.h(c) + '" aria-pressed="' + on + '">' + AG.h(c) + "</button>";
+          return '<button class="chip vn-chc' + (on ? " on" : "") + '" type="button" data-cat="' + AG.h(c) + '" aria-pressed="' + on + '"' + (COLOR[c] ? ' style="--c:' + COLOR[c] + '"' : "") + ">" + (COLOR[c] ? '<i class="vn-cd"></i>' : "") + AG.h(c) + '<span class="vn-cn">' + contar(c) + "</span></button>";
         }).join("") + '<button class="chip vn-chg' + (estado.cat === "Guardadas" ? " on" : "") + '" type="button" data-cat="Guardadas" aria-pressed="' + (estado.cat === "Guardadas") + '">' + MARCA + "Guardadas" + (g ? "<b>" + g + "</b>" : "") + "</button>";
       }
 
@@ -231,20 +244,21 @@
           return;
         }
         var d = lista[0], fd = paraTuFinca(d);
-        var html = '<article class="caja oscura vn-dest' + (estado.abierta === d.id ? " abierta" : "") + '" data-id="' + d.id + '" tabindex="0" role="button" aria-label="Leer: ' + AG.h(d.titulo) + '">' +
-          '<div class="vn-dprin"><div class="vn-meta">' + catHtml(d) + '<span class="tag">' + AG.h(d.fuente) + " · " + AG.h(d.hace) + " · " + minutos(d) + " min</span>" + (esNueva(d) ? '<span class="vn-nueva">Nueva</span>' : "") + "</div>" +
+        var html = '<article class="caja oscura vn-dest vn-c-' + (SLUG[d.cat] || "mercado") + (estado.abierta === d.id ? " abierta" : "") + '" data-id="' + d.id + '" tabindex="0" role="button" aria-label="Leer: ' + AG.h(d.titulo) + '">' +
+          dib(d, "vn-ddeco", "#d3ea6a") + '<div class="vn-dgrid"><div class="vn-dprin"><div class="vn-meta">' + catHtml(d) + '<span class="tag">' + AG.h(d.fuente) + " · " + AG.h(d.hace) + " · " + minutos(d) + " min</span>" + (esNueva(d) ? '<span class="vn-nueva">Nueva</span>' : "") + "</div>" +
             '<h2 class="serif">' + AG.h(d.titulo) + "</h2><p>" + AG.h(d.resumen) + "</p>" +
             '<div class="vn-dacc"><span class="btn lima peq vn-leer">Leer completa</span>' + btnGuardar(d, "claro") + "</div></div>" +
-          (fd ? '<aside class="vn-dlado">' + (afectaTxt(d) ? afectaHtml(d) : '<span class="tag">Para tu finca</span>') + "<p>" + AG.h(fd.txt) + "</p></aside>" : "") +
+          (fd ? '<aside class="vn-dlado">' + (afectaTxt(d) ? afectaHtml(d) : '<span class="tag">Para tu finca</span>') + "<p>" + AG.h(fd.txt) + "</p></aside>" : "") + "</div>" +
           "</article>";
         if (lista.length > 1){
           html += '<div class="vn-grilla">' + lista.slice(1).map(function(n, i){
-            return '<article class="caja vn-tarj' + (estado.abierta === n.id ? " abierta" : "") + '" data-id="' + n.id + '" tabindex="0" role="button" style="animation-delay:' + (i * 50) + 'ms" aria-label="Leer: ' + AG.h(n.titulo) + '">' +
+            return '<article class="caja vn-tarj vn-c-' + (SLUG[n.cat] || "mercado") + (estado.abierta === n.id ? " abierta" : "") + '" data-id="' + n.id + '" tabindex="0" role="button" style="animation-delay:' + (i * 50) + 'ms" aria-label="Leer: ' + AG.h(n.titulo) + '">' +
+              '<div class="vn-port">' + dib(n, "vn-pdib") + '<span class="vn-ptag">' + AG.h(n.cat) + "</span>" + (esNueva(n) ? '<span class="vn-nueva">Nueva</span>' : "") + "</div>" +
               '<div class="vn-meta">' + catHtml(n) + '<span class="tag">' + AG.h(n.fuente) + "</span>" + btnGuardar(n) + "</div>" +
               '<h3 class="serif">' + AG.h(n.titulo) + "</h3>" +
               "<p>" + AG.h(n.resumen) + "</p>" +
               afectaHtml(n) +
-              '<div class="vn-pie"><span>' + AG.h(n.hace) + " · " + minutos(n) + " min</span>" + (esNueva(n) ? '<span class="vn-nueva">Nueva</span>' : "") + '<span class="vn-ir">Leer</span></div>' +
+              '<div class="vn-pie"><span>' + AG.h(n.hace) + " · " + minutos(n) + " min de lectura</span>" + '<span class="vn-ir">Leer</span></div>' +
             "</article>";
           }).join("") + "</div>";
         }

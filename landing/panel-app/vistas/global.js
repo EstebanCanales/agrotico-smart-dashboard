@@ -36,7 +36,7 @@
     (AG.precios || []).forEach(function(p){ l.push({ grupo: "Precios", txt: p.producto, det: AG.colones(p.actual) + " por " + p.unidad, ir: "mercado/" + p.producto, ic: "mercado" }); });
     (AG.noticias || []).forEach(function(n){ l.push({ grupo: "Noticias", txt: n.titulo, det: n.cat + " · " + n.fuente, ir: "noticias", ic: "noticias" }); });
     l.push({ grupo: "Acciones", txt: "Vincular un robot nuevo", det: "Por su UUID", ir: "robots", ic: "mas", accion: "vincular" });
-    l.push({ grupo: "Acciones", txt: "Cerrar sesión", det: "Volver a la pantalla de entrar", ir: "acceso", ic: "ajustes" });
+    l.push({ grupo: "Acciones", txt: "Cerrar sesión", det: "Volver a la pantalla de entrar", ir: "acceso", ic: "salir" });
     return l;
   }
   var sinTilde = function(s){ return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
@@ -45,9 +45,27 @@
     var cmd = AG.el('<div class="cmd" id="cmd" role="dialog" aria-modal="true" aria-label="Buscar en el panel" hidden><div class="cmd-fondo"></div><div class="cmd-caja"><label class="cmd-campo">' + AG.icono("noticias") + '<input id="cmdI" placeholder="Buscá un robot, un precio, una vista…" autocomplete="off"><kbd>Esc</kbd></label><div class="cmd-lista" id="cmdL" role="listbox"></div><p class="cmd-pie"><span><kbd>↑</kbd><kbd>↓</kbd> moverte</span><span><kbd>Enter</kbd> abrir</span></p></div></div>');
     var cajon = AG.el('<aside class="cajon" id="cajon" aria-label="Avisos" hidden><div class="cajon-fondo"></div><div class="cajon-panel"><div class="cajon-cab"><div><p class="tag">Avisos</p><h2 class="serif">Lo que pide atención</h2></div><button class="btn peq" id="cajonLeer">Marcar leídos</button></div><div id="cajonL"></div></div></aside>');
     document.body.appendChild(cmd); document.body.appendChild(cajon);
-    var barra = '<div class="util"><button class="util-b util-buscar" data-cmd>' + AG.icono("noticias") + '<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="util-b util-campana" data-cajon aria-label="Avisos">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><i class="util-n"></i></button></div>';
-    var logoL = document.querySelector(".lateral .logo"); if (logoL) logoL.insertAdjacentHTML("afterend", barra);
-    var logoM = document.querySelector(".movil .logo"); if (logoM) logoM.insertAdjacentHTML("afterend", barra.replace('class="util"', 'class="util util-m"'));
+    var LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+    var barra = '<div class="util"><button type="button" class="util-b util-buscar" data-cmd aria-label="Buscar (Ctrl K)">' + LUPA + '<span>Buscar robots, precios, vistas…</span><kbd>Ctrl K</kbd></button><button type="button" class="util-b util-campana" data-cajon aria-label="Avisos">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><i class="util-n"></i></button></div>';
+    var sitio = document.getElementById("utilSitio");
+    if (sitio) sitio.innerHTML = barra;
+    else { var logoL = document.querySelector(".lateral .logo"); if (logoL) logoL.insertAdjacentHTML("afterend", barra); }
+
+    // ---------- Menú lateral como cajón en pantallas chicas ----------
+    var hamb = document.getElementById("hamb"), velo = document.getElementById("velo"), lat = document.getElementById("lateral");
+    function menu(abrir){
+      document.body.classList.toggle("menu-abierto", abrir);
+      if (hamb) hamb.setAttribute("aria-expanded", abrir ? "true" : "false");
+      if (abrir && lat){ var a = lat.querySelector(".navl.on") || lat.querySelector(".navl"); if (a) setTimeout(function(){ a.focus(); }, 60); }
+      else if (!abrir && hamb && lat && lat.contains(document.activeElement)) hamb.focus();
+    }
+    AG.menu = menu;
+    if (hamb) hamb.addEventListener("click", function(){ menu(!document.body.classList.contains("menu-abierto")); });
+    if (velo) velo.addEventListener("click", function(){ menu(false); });
+    window.addEventListener("hashchange", function(){ if (document.body.classList.contains("menu-abierto")) menu(false); });
+    // Cerrar sesión: vuelve a la pantalla de entrar
+    var salir = document.getElementById("cerrarSesion");
+    if (salir) salir.addEventListener("click", function(){ menu(false); AG.toast("Cerraste la sesión"); AG.ir("acceso"); });
 
     var I = document.getElementById("cmdI"), L = document.getElementById("cmdL"), sel = 0, res = [], foco = null;
     function pintar(){
@@ -95,7 +113,7 @@
     var atajos = { "1": "inicio", "2": "robots", "3": "clima", "4": "asistente", "5": "mercado", "6": "noticias" };
     document.addEventListener("keydown", function(e){
       if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")){ e.preventDefault(); cmd.hidden ? abrir() : cerrar(); return; }
-      if (e.key === "Escape"){ if (!cmd.hidden) cerrar(); else if (!cajon.hidden) cerrarCajon(); return; }
+      if (e.key === "Escape"){ if (!cmd.hidden) cerrar(); else if (!cajon.hidden) cerrarCajon(); else if (document.body.classList.contains("menu-abierto")) menu(false); return; }
       var t = e.target; if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "/"){ e.preventDefault(); abrir(); }
       else if (atajos[e.key] && cmd.hidden){ AG.ir(atajos[e.key]); }

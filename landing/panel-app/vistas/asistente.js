@@ -189,15 +189,15 @@
     var html = tj.datos.map(function(d){
       if (d.t === "sensor"){
         var x = AG.robot(d.robot), s = AG.sensor(d.k), v = x.ahora[d.k], o = s.optimo, ok = v >= o[0] && v <= o[1];
-        return '<div class="va-tj-c"><span class="tag">' + H(s.corto) + " · " + H(x.id) + '</span><b class="serif"><span data-n="' + v + '" data-d="' + s.dec + '">' + AG.fmt(v, s.dec) + "</span><small>" + H(s.unidad) + '</small></b><span class="va-tj-e ' + (ok ? "ok" : "no") + '">' + (ok ? "Dentro" : v < o[0] ? "Debajo" : "Encima") + " del rango " + AG.fmt(o[0]) + "–" + AG.fmt(o[1]) + " " + H(s.unidad) + '</span><div class="va-tj-ch">' + AG.chispa(AG.serie(x.id, d.k, 24, 60), cv(ok ? "helecho" : "teja"), 160, 30) + '</div><span class="va-tj-n">Últimas 24 horas</span></div>';
+        return '<div class="va-tj-c"><span class="tag">' + H(s.corto) + " · " + H(x.id) + '</span><b class="serif"><span data-n="' + v + '" data-d="' + s.dec + '">' + AG.fmt(v, s.dec) + "</span><small>" + H(s.unidad) + '</small></b><span class="va-tj-e ' + (ok ? "ok" : "no") + '">' + (ok ? "Dentro" : v < o[0] ? "Debajo" : "Encima") + " del rango " + AG.fmt(o[0]) + "–" + AG.fmt(o[1]) + " " + H(s.unidad) + '</span><div class="va-tj-ch">' + AG.chispa(AG.serie(x.id, d.k, 24, 60), cv(ok ? "helecho" : "cielo"), 160, 30) + '</div><span class="va-tj-n">Últimas 24 horas</span></div>';
       }
       if (d.t === "bateria"){
         var y = AG.robot(d.robot), crit = y.bateria < 20;
-        return '<div class="va-tj-c"><span class="tag">Batería · ' + H(y.id) + '</span><b class="serif"><span data-n="' + y.bateria + '" data-d="0">' + y.bateria + '</span><small>%</small></b><span class="va-tj-e ' + (crit ? "no" : "ok") + '">' + (crit ? "Crítica" : y.bateria < 50 ? "Vigilala" : "Bien") + " · señal " + y.senal + ' de 4</span><div class="barra va-tj-b"><i style="width:' + y.bateria + "%;background:" + (crit ? "var(--teja)" : "var(--helecho)") + '"></i></div></div>';
+        return '<div class="va-tj-c"><span class="tag">Batería · ' + H(y.id) + '</span><b class="serif"><span data-n="' + y.bateria + '" data-d="0">' + y.bateria + '</span><small>%</small></b><span class="va-tj-e ' + (crit ? "crit" : "ok") + '">' + (crit ? "Crítica" : y.bateria < 50 ? "Vigilala" : "Bien") + " · señal " + y.senal + ' de 4</span><div class="barra va-tj-b"><i style="width:' + y.bateria + "%;background:" + (crit ? "var(--teja)" : "var(--helecho)") + '"></i></div></div>';
       }
       if (d.t === "precio"){
         var p = AG.precios.filter(function(q){ return q.producto === d.producto; })[0], c = AG.pct(p.actual, p.anterior);
-        return '<div class="va-tj-c"><span class="tag">' + H(p.producto) + " · " + H(p.region) + '</span><b class="serif">₡<span data-n="' + p.actual + '" data-d="0">' + AG.fmt(p.actual) + "</span><small>/" + H(p.unidad) + '</small></b><span class="va-tj-e ' + (c >= 0 ? "ok" : "no") + '">' + (c >= 0 ? "+" : "") + AG.fmt(c, 1) + ' % frente a la semana pasada</span><div class="va-tj-ch">' + AG.chispa(AG.historialPrecio(p.producto, 30), cv(c >= 0 ? "helecho" : "teja"), 160, 30) + '</div><span class="va-tj-n">Últimos 30 días</span></div>';
+        return '<div class="va-tj-c"><span class="tag">' + H(p.producto) + " · " + H(p.region) + '</span><b class="serif">₡<span data-n="' + p.actual + '" data-d="0">' + AG.fmt(p.actual) + "</span><small>/" + H(p.unidad) + '</small></b><span class="va-tj-e ' + (c >= 0 ? "ok" : "no") + '">' + (c >= 0 ? "+" : "") + AG.fmt(c, 1) + ' % frente a la semana pasada</span><div class="va-tj-ch">' + AG.chispa(AG.historialPrecio(p.producto, 30), cv(c >= 0 ? "helecho" : "cielo"), 160, 30) + '</div><span class="va-tj-n">Últimos 30 días</span></div>';
       }
       if (d.t === "semana"){
         var mx = Math.max.apply(0, AG.pronostico.map(function(z){ return z.mm; })) || 1;
@@ -303,7 +303,7 @@
             "</aside>" +
           "</div>";
         msgsEl = cuerpo.querySelector(".va-msgs");
-        msgsEl.innerHTML = st.msgs.map(burbuja).join("");
+        msgsEl.innerHTML = st.msgs.map(burbuja).join("") + (st.msgs.length === 1 && !st.pendiente ? bienvenida() : "");
         cuerpo.querySelector(".va-sug").innerHTML = SUGERENCIAS.map(function(s, i){ return '<button type="button" class="chip" data-sug="' + i + '">' + H(s[0]) + "</button>"; }).join("");
         function robotsCtx(){
           var box = cuerpo.querySelector(".va-robots"); if (!box) return;
@@ -328,6 +328,19 @@
         cuerpo.querySelector(".va-hist-x").hidden = !l.length;
         box.innerHTML = l.length ? l.slice(0, 5).map(function(q, i){ return '<button type="button" class="va-hist-i" data-hist="' + i + '"><span>' + H(q) + "</span></button>"; }).join("")
           : '<p class="va-hist-v">Todavía no preguntaste nada. Tus últimas preguntas van a aparecer acá para repetirlas con un toque.</p>';
+      }
+      // Primeras ideas: cuatro tarjetas con datos reales para empezar la conversación
+      function bienvenida(){
+        var r1 = AG.robot("AS01"), r3 = AG.robot("AS03"), ll = diasLluvia()[0], caf = precioDe("Café");
+        var ideas = [
+          [0, "Riego", "Suelo de AS01 en " + r1.ahora.suelo + " %", '<path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/>'],
+          [1, "Hongos", "Humedad hasta " + Math.max.apply(0, AG.robots.map(function(x){ return x.ahora.hum; })) + " % esta semana", '<path d="M4 13a8 8 0 0 1 16 0z"/><path d="M10 13v6a2 2 0 0 0 4 0v-6"/>'],
+          [5, "Clima", ll ? "Lluvia fuerte el " + (DIAS[ll.dia] || ll.dia) : sumaMm() + " mm en la semana", '<path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 15z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>'],
+          [3, "Precios", caf ? "Café a " + AG.colones(caf.actual) + " por " + caf.unidad : "Cómo está el mercado", '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>']
+        ];
+        return '<div class="va-ini" role="group" aria-label="Ideas para empezar"><span class="tag">Para empezar</span><div class="va-ini-g">' + ideas.map(function(x, i){
+          return '<button type="button" class="va-ini-c" data-sug="' + x[0] + '" style="--i:' + i + '"><span class="va-ini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + x[3] + '</svg></span><b>' + H(SUGERENCIAS[x[0]][1]) + "</b><small>" + H(x[2]) + "</small></button>";
+        }).join("") + "</div></div>";
       }
       function burbuja(m){
         return '<div class="va-m ' + m.de + '"' + (m.id ? ' data-id="' + m.id + '"' : "") + ">" + (m.de === "ia" ? '<div class="va-av peq">' + AG.icono("asistente") + "</div>" : "") +
@@ -358,7 +371,7 @@
         st.msgs.push(yo);
         var res = responder(txt), full = res.texto;
         st.pendiente = { msg: null, full: full, tj: res.tj };
-        if (vivo()){ msgsEl.insertAdjacentHTML("beforeend", burbuja(yo) + escribiendo()); abajo(); }
+        if (vivo()){ var ini = msgsEl.querySelector(".va-ini"); if (ini) ini.remove(); msgsEl.insertAdjacentHTML("beforeend", burbuja(yo) + escribiendo()); abajo(); }
         despues(function(){
           var m = { de: "ia", texto: "", hora: ahoraTxt(), escribiendo: true, id: "m" + st.msgs.length + "-" + Date.now() };
           st.msgs.push(m); st.pendiente.msg = m;
@@ -445,7 +458,7 @@
         var mk = st.marcadas[r.id] = st.marcadas[r.id] || {};
         var cultivos = a.cultivos_recomendados.slice().sort(function(x, y){ return y.probabilidad_exito - x.probabilidad_exito; });
         cont.innerHTML =
-          '<section class="caja oscura va-res-top"><div><span class="tag">Análisis de IA · ' + H(a.modelo_ia) + " · " + H(AG.fecha(a.fecha_analisis + "T12:00:00", { year: "numeric" })) + '</span><p class="va-gral serif">' + H(a.analisis_general) + '</p></div><div class="va-conf"><span class="tag">Confianza</span><b class="serif"><span class="va-conf-n">' + conf + '</span><small>%</small></b><div class="barra"><i style="width:0" data-w="' + conf + '"></i></div></div></section>' +
+          '<section class="caja oscura va-res-top"><div><span class="tag">Análisis de IA · ' + H(a.modelo_ia) + " · " + H(AG.fecha(a.fecha_analisis + "T12:00:00", { year: "numeric" })) + '</span><p class="va-gral serif">' + H(a.analisis_general) + '</p></div><div class="va-conf"><div class="va-conf-r" style="--p:' + conf + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#f1ede2" stroke-opacity=".14" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#d3ea6a" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (314.16 * conf / 100).toFixed(1) + ' 314.16" transform="rotate(-90 60 60)"/></svg><b class="serif"><span class="va-conf-n">' + conf + '</span><small>%</small></b></div><span class="tag">Confianza del análisis</span></div></section>' +
           '<div class="grid g2">' +
             '<section class="caja"><div class="ct"><h3>Condiciones del terreno</h3><span class="tag">' + H(c.textura) + '</span></div>' +
               '<div class="va-ph"><div class="va-ph-l"><span>pH estimado</span><b>' + AG.fmt(c.ph_estimado, 1) + '</b></div><div class="va-ph-esc"><span class="va-ph-m" style="left:' + phPos + '%"></span></div><div class="va-ph-e"><span>4 ácido</span><span>6</span><span>8 alcalino</span></div></div>' +
@@ -470,7 +483,7 @@
               a.oportunidades_optimizacion.map(function(o, i){ return '<li><label><input type="checkbox" data-op="' + i + '"' + (mk[i] ? " checked" : "") + '><span class="va-check"></span><span class="va-op-t">' + H(o) + "</span></label></li>"; }).join("") +
             '</ul><div class="barra va-op-b"><i style="width:0"></i></div></section>' +
           "</div>";
-        if (tieneNPK) AG.barras(cont.querySelector(".va-npk-g"), [{ etiqueta: "N · nitrógeno", v: c.nitrogeno, color: "var(--helecho)" }, { etiqueta: "P · fósforo", v: c.fosforo, color: "var(--cielo)" }, { etiqueta: "K · potasio", v: c.potasio, color: "var(--teja)" }], { alto: 150, max: 100 });
+        if (tieneNPK) AG.barras(cont.querySelector(".va-npk-g"), [{ etiqueta: "N · nitrógeno", v: c.nitrogeno, color: "linear-gradient(180deg,var(--helecho),rgb(95 127 43/.55))" }, { etiqueta: "P · fósforo", v: c.fosforo, color: "linear-gradient(180deg,var(--cielo),rgb(91 127 149/.55))" }, { etiqueta: "K · potasio", v: c.potasio, color: "linear-gradient(180deg,var(--lima),rgb(211 234 106/.6))" }], { alto: 150, max: 100 });
         contarOps();
         if (anim !== false) AG.contar(cont.querySelector(".va-conf-n"), conf, 0);
         requestAnimationFrame(function(){ [].forEach.call(cont.querySelectorAll("[data-w]"), function(i){ i.style.width = i.dataset.w + "%"; }); });

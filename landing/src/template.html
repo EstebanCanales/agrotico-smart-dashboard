@@ -491,194 +491,311 @@ footer .tag{opacity:.55;font-size:10px}
 @media(min-width:900px){.cta{padding:96px 40px}}
 
 /*@@PANEL-CSS-START@@*/
-/* v37: panel de Agrótico Smart, diseño "inset": menú sobre el fondo, dashboard encerrado en un contenedor */
-.ag-skin{--ag-t:#0f172a;--ag-t2:#334155;--ag-m:#64748b;--ag-m2:#94a3b8;--ag-b:#e2e8f0;--ag-b2:#edf1f5;--ag-f:#f8fafc;--ag-fondo:#f1f4f8;--ag-azul:#0057a3;--ag-azul2:#2563eb;--ag-azulc:#eff6ff;--ag-verde:#4caf50;--ag-verdet:#2e7d32;background:var(--ag-fondo);border-radius:16px;font-family:var(--sans);color:var(--ag-t);font-feature-settings:"tnum" 1,"cv11" 1}
-.app.ag-skin{box-shadow:0 50px 100px -50px rgb(15 23 42/.45),0 0 0 1px rgb(15 23 42/.08)!important}
-.ag-skin .cromo{height:40px;background:#e9edf2;border-bottom:1px solid #dde3ea}
-.ag-skin .cromo i{width:10px;height:10px;background:#cbd5e1}
-.ag-skin .cromo span{font-size:12px;color:var(--ag-m);background:#fff;box-shadow:0 0 0 1px #dde3ea;padding:4px 56px;border-radius:7px}
-.ag{display:grid;grid-template-columns:minmax(0,1fr);min-height:700px}
-@media(min-width:860px){.ag{grid-template-columns:216px minmax(0,1fr)}}
+/* v38: panel de Agrótico Smart con la paleta de la landing (spec-colores.md): papel, tinta, musgo, helecho, lima, cielo */
+.ag-skin{--hoja:#fbf9f3;--suave:rgb(23 32 15/.55);--cielo:#5b7f95;--ag-t2:rgb(23 32 15/.78);--ag-m2:rgb(23 32 15/.4);--ag-b2:rgb(23 32 15/.08);--ag-f:rgb(23 32 15/.03);--ag-fondo:#ebe6d8;
+background:var(--ag-fondo);border-radius:18px;font-family:var(--sans);color:var(--tinta);font-feature-settings:"tnum" 1,"cv11" 1}
+.app.ag-skin{box-shadow:0 50px 100px -50px rgb(23 32 15/.5),0 0 0 1px var(--linea)!important}
+.ag-skin svg{overflow:visible}
 
-/* menú lateral: sin borde, flota sobre el fondo */
-.ag-side{display:flex;flex-direction:column;min-width:0;padding:22px 12px 14px 14px;background:none;border:0;box-shadow:none}
+/* barra del navegador falso, cálida */
+.ag-skin .cromo{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;background:var(--papel2);border-bottom:1px solid var(--linea)}
+.ag-skin .cromo i{width:10px;height:10px;border-radius:50%;background:rgb(23 32 15/.16)}
+.ag-skin .cromo span{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;margin:0 auto;font-size:12px;font-weight:500;color:var(--suave);background:var(--hoja);box-shadow:0 0 0 1px var(--linea);padding:4px 56px;border-radius:8px}
+.ag-skin .cromo span svg{width:11px;height:11px;color:var(--helecho)}
+
+/* esqueleto: menú a la izquierda que se estira hasta abajo, dashboard encerrado */
+.ag{display:flex;flex-direction:column;min-height:720px}
+.ag{position:relative}
+.ag-main{flex:1 1 auto;min-width:0}
+@media(min-width:860px){.ag{flex-direction:row;align-items:stretch}.ag-side{flex:0 0 216px;width:216px;align-self:stretch;padding-bottom:190px}.ag-main{flex:1 1 0%}.ag-pie{position:absolute;left:14px;bottom:14px;width:190px}}
+
+/* menú lateral: sin borde, sobre el fondo */
+.ag-side{display:flex;flex-direction:column;min-width:0;padding:22px 12px 16px 14px;background:none;border:0;box-shadow:none}
 .ag-logo{display:block;padding:0 0 26px 10px;border:0;height:auto}
-.ag-logo-svg{display:block;width:110px;height:auto;max-height:none}
+.ag-logo-svg{display:block;width:106px;height:auto;max-height:none}
 .ag-grupo{padding:0 10px 8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ag-m2)}
 .app.ag-skin .tabs{display:flex;flex-direction:column;gap:2px;padding:0;background:none;border-radius:0;flex:none}
-.app.ag-skin .tabs button{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;text-align:left;font:500 13.5px/1 var(--sans);letter-spacing:-.005em;color:#475569;opacity:1;border:0;border-radius:8px;background:none;box-shadow:none;white-space:nowrap;transition:background .15s,color .15s}
-.app.ag-skin .tabs button svg,.ag-pie svg{width:17px;height:17px;flex:none;color:var(--ag-m2);transition:color .15s}
-.app.ag-skin .tabs button:hover{background:rgb(15 23 42/.045);color:var(--ag-t)}
-.app.ag-skin .tabs button:hover svg{color:var(--ag-m)}
-.app.ag-skin .tabs button.on{background:#fff;color:var(--ag-azul);font-weight:600;box-shadow:0 1px 2px rgb(15 23 42/.06),0 0 0 1px rgb(15 23 42/.05)}
-.app.ag-skin .tabs button.on svg{color:var(--ag-azul2)}
-.app.ag-skin .tabs button.on:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--ag-azul2)}
-.app.ag-skin .tabs button:focus-visible{outline:2px solid var(--ag-azul2);outline-offset:1px}
-.ag-pie{margin-top:auto;padding:0;border:0;display:grid;gap:2px;font-size:13.5px;font-weight:500;color:#475569}
-.ag-pie span{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;cursor:default;transition:background .15s}
-.ag-pie span:hover{background:rgb(15 23 42/.045)}
-.ag-pie .salir{color:#dc2626}
-.ag-pie .salir svg{color:#ef4444}
-.ag-pie .salir:hover{background:#fef2f2}
+.app.ag-skin .tabs button{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 12px;text-align:left;font:500 14px/1 var(--sans);letter-spacing:-.01em;color:var(--suave);opacity:1;border:0;border-radius:10px;background:none;box-shadow:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.app.ag-skin .tabs button svg,.ag-pie span svg{width:17px;height:17px;flex:none;color:rgb(23 32 15/.42);transition:color .15s}
+.app.ag-skin .tabs button:hover{background:rgb(23 32 15/.045);color:var(--tinta)}
+.app.ag-skin .tabs button:hover svg{color:var(--suave)}
+.app.ag-skin .tabs button.on{background:#fff;color:var(--musgo);font-weight:600;box-shadow:0 1px 2px rgb(23 32 15/.08),0 0 0 1px rgb(23 32 15/.05)}
+.app.ag-skin .tabs button.on svg{color:var(--helecho)}
+.app.ag-skin .tabs button.on:before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--helecho)}
+.app.ag-skin .tabs button:focus-visible{outline:2px solid var(--helecho);outline-offset:1px}
+
+/* cuenta, configuración y salida: juntos, abajo del todo */
+.ag-pie{margin-top:auto;padding:16px 0 0;border:0;display:grid;gap:2px;font-size:14px;font-weight:500;color:var(--suave)}
+.ag-cuenta{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:12px;background:rgb(255 255 255/.55);box-shadow:0 0 0 1px rgb(23 32 15/.06)}
+.ag-av{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--musgo);color:var(--lima);font:600 12.5px/1 var(--sans);font-style:normal;letter-spacing:.02em}
+.ag-quien{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.25}
+.ag-quien b{font-size:13.5px;font-weight:600;color:var(--tinta);white-space:nowrap}
+.ag-quien small{font-size:12px;font-weight:500;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-pie span{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:10px;cursor:default;transition:background .15s,color .15s}
+.ag-pie span.ag-quien{display:flex;height:auto;padding:0;border-radius:0}
+.ag-pie span:not(.ag-quien):hover{background:rgb(23 32 15/.045);color:var(--tinta)}
+.ag-pie .salir,.ag-pie .salir svg{color:var(--teja)}
+.ag-pie .salir:hover{background:rgb(181 81 45/.08)!important;color:var(--teja)!important}
 
 /* contenedor del dashboard */
-.ag-main{min-width:0;margin:10px 10px 10px 0;background:#fff;border:1px solid var(--ag-b);border-radius:12px;box-shadow:0 1px 2px rgb(15 23 42/.04),0 12px 32px -16px rgb(15 23 42/.12)}
+.ag-main{margin:10px 10px 10px 0;background:#fff;border:1px solid var(--linea);border-radius:16px;box-shadow:0 1px 2px rgb(23 32 15/.06),0 12px 32px -16px rgb(23 32 15/.25)}
 .ag-cab{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 28px 20px;border-bottom:1px solid var(--ag-b2)}
 .ag-tit{min-width:0}
-.ag-h1{font-size:21px;font-weight:650;line-height:1.2;letter-spacing:-.02em;color:var(--ag-t)}
-.ag-cab p{margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--ag-m)}
+.ag-h1{font-size:21px;font-weight:650;line-height:1.2;letter-spacing:-.025em;color:var(--tinta)}
+.ag-cab p{margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--suave)}
 .ag-acc{display:flex;align-items:center;gap:8px;flex:none}
-.ag-bt,.ag-bt2{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:default;transition:background .15s,box-shadow .15s}
+.ag-bt,.ag-bt2{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:default;transition:background .15s,box-shadow .15s}
 .ag-bt svg,.ag-bt2 svg{width:16px;height:16px;flex:none}
-.ag-bt{background:var(--ag-azul);color:#fff;box-shadow:0 1px 2px rgb(0 87 163/.3),inset 0 1px 0 rgb(255 255 255/.14)}
-.ag-bt:hover{background:#004c8f}
-.ag-bt2{background:#fff;color:var(--ag-t2);box-shadow:0 0 0 1px var(--ag-b),0 1px 2px rgb(15 23 42/.04)}
-.ag-bt2 svg{color:var(--ag-m)}
+.ag-bt{background:var(--musgo);color:var(--papel);box-shadow:0 1px 2px rgb(23 32 15/.25),inset 0 1px 0 rgb(255 255 255/.1)}
+.ag-bt svg{color:var(--lima)}
+.ag-bt:hover{background:#1c2e14}
+.ag-bt2{background:transparent;color:var(--ag-t2);border:1px solid var(--linea)}
+.ag-bt2 svg{color:var(--suave)}
 .ag-bt2:hover{background:var(--ag-f)}
-.app.ag-skin .cuerpo{padding:24px 28px 28px}
+.ag-ico{width:36px;min-width:36px;padding:0;justify-content:center}
+.ag-ico i{display:block;position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--helecho);box-shadow:0 0 0 2px #fff}
+.ag-yo{display:none}
+.app.ag-skin .cuerpo{padding:22px 28px 28px}
 .app.ag-skin .vista.on{animation-duration:.35s}
 
-/* textos base */
-.ag-skin .tag{font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ag-m);opacity:1}
-.ag-skin .caja{border:1px solid var(--ag-b2);border-radius:12px;background:#fff;box-shadow:none;padding:20px}
+/* textos y cajas */
+.ag-skin .tag{font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--suave);opacity:1}
+.ag-skin .caja{border:1px solid var(--ag-b2);border-radius:14px;background:#fff;box-shadow:0 1px 2px rgb(23 32 15/.03);padding:20px}
 .ag-skin .caja .ct{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:24px}
-.ag-skin .caja h3{font-family:var(--sans);font-weight:600;font-size:15px;line-height:1.3;letter-spacing:-.01em;color:var(--ag-t)}
+.ag-skin .caja h3{font-family:var(--sans);font-weight:600;font-size:15px;line-height:1.3;letter-spacing:-.015em;color:var(--tinta)}
 .ag-skin .caja .tag{font-size:12.5px;opacity:1}
 .ag-skin .caja .ct .tag{text-align:right}
 .ag-skin .caja .ct h3{white-space:nowrap}
-.ag-skin .ag-nota{margin-top:12px;font-size:13.5px;line-height:1.55;color:#475569}
+.ag-ct-t{min-width:0}
+.ag-ct-t .tag{display:block;margin-top:2px;text-align:left!important}
+.ag-skin .ag-nota{margin-top:12px;font-size:13.5px;line-height:1.55;color:var(--ag-t2)}
 
-/* KPIs: una franja con divisiones finas */
-.ag-skin .kpis{gap:1px;background:var(--ag-b2);border:1px solid var(--ag-b2);border-radius:12px;overflow:hidden}
-.ag-skin .kpis div{position:relative;background:#fff;border:0;border-radius:0;box-shadow:none;padding:18px 20px}
-.ag-skin .kpis div:after{content:"";position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:8px;background:var(--ag-azulc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230057a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2M20 14h2M15 13v2M9 13v2'/%3E%3C/svg%3E") center/16px no-repeat}
-.ag-skin .kpis div:nth-child(2):after{background-color:rgb(76 175 80/.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e7d32' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-4l-3 9L9 3l-3 9H2'/%3E%3C/svg%3E")}
-.ag-skin .kpis div:nth-child(3):after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230057a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='5' rx='9' ry='3'/%3E%3Cpath d='M3 5v14a9 3 0 0 0 18 0V5'/%3E%3Cpath d='M3 12a9 3 0 0 0 18 0'/%3E%3C/svg%3E")}
-.ag-skin .kpis div:nth-child(4):after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230057a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E")}
-.ag-skin .kpis .tag{display:block;font-size:12.5px;font-weight:500;color:var(--ag-m);padding-right:36px}
-.ag-skin .kpis b{display:block;font-family:var(--sans);font-weight:650;font-size:26px;line-height:1.1;letter-spacing:-.025em;margin-top:10px;color:var(--ag-t)}
-.ag-skin .kpis small{display:block;margin-top:6px;font-size:12px;color:var(--ag-m);opacity:1}
-.ag-skin .kpis div:nth-child(2) small{color:var(--ag-azul)}
+/* hoy: foto de la finca + estado del campo */
+.ag-hoy{display:grid;gap:16px}
+@media(min-width:1000px){.ag-hoy{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.ag-finca{position:relative;overflow:hidden;border-radius:14px;min-height:268px;background:var(--musgo);color:#fff;isolation:isolate}
+.ag-finca img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:-2}
+.ag-finca:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;z-index:-1;background:linear-gradient(180deg,rgb(14 22 8/.34) 0%,rgb(14 22 8/0) 30%,rgb(14 22 8/.3) 50%,rgb(14 22 8/.86) 100%),linear-gradient(90deg,rgb(14 22 8/.42),rgb(14 22 8/0) 65%)}
+.ag-finca-c{display:flex;flex-direction:column;min-height:268px;height:100%;padding:16px 18px 16px}
+.ag-finca-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ag-vidrio{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;color:#fff;background:rgb(23 32 15/.34);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgb(255 255 255/.22)}
+.ag-vidrio svg{width:14px;height:14px;flex:none;color:var(--lima)}
+.ag-finca-b{position:absolute;left:18px;right:18px;bottom:16px}
+.ag-finca-txt{padding-top:0}
+.ag-finca-k{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px 0 9px;border-radius:999px;background:rgb(23 32 15/.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12px;font-weight:600;color:var(--lima)}
+.ag-finca-k i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 3px rgb(211 234 106/.25)}
+.ag-finca-h{margin-top:6px;font-size:24px;font-weight:650;line-height:1.1;letter-spacing:-.03em;text-shadow:0 1px 16px rgb(0 0 0/.25)}
+.ag-finca-p{margin-top:5px;font-size:13.5px;line-height:1.4;color:rgb(255 255 255/.84)}
+.ag-finca-l{display:flex;gap:8px;margin-top:14px}
+.ag-finca-l span{flex:1 1 0;min-width:0;padding:8px 12px 9px;border-radius:12px;background:rgb(255 255 255/.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)}
+.ag-finca-l small{display:block;font-size:11.5px;font-weight:500;color:rgb(255 255 255/.75);white-space:nowrap}
+.ag-finca-l b{display:block;margin-top:2px;font-size:19px;font-weight:650;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.ag-finca-l em{font-style:normal;font-size:12px;font-weight:500;margin-left:2px;color:rgb(255 255 255/.75)}
+
+.ag-estado{display:flex;flex-direction:column}
+.ag-gauges{display:flex;justify-content:space-around;gap:6px;margin:14px 0 0}
+.ag-gg{position:relative;flex:1 1 0;min-width:0;max-width:100px;margin:0 auto;text-align:center}
+.ag-gg svg{display:block;width:100%;max-width:100px;height:auto;margin:0 auto}
+.ag-gg circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ag-gg .tr{stroke:rgb(23 32 15/.07)}
+.ag-gg svg circle.o{opacity:1}
+.ag-gg .va{transition:stroke-dasharray .9s cubic-bezier(.2,.7,.1,1)}
+.ag-gg-s .va{stroke:var(--cielo)}.ag-gg-b .va{stroke:var(--helecho)}.ag-gg-t .va{stroke:var(--musgo)}
+.ag-gg b{position:absolute;left:0;right:0;top:0;margin-top:31%;font-size:21px;font-weight:650;line-height:1;letter-spacing:-.03em;color:var(--tinta)}
+.ag-gg b em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--suave);margin-left:1px}
+.ag-gg span{display:block;margin-top:-10px;font-size:12px;font-weight:500;color:var(--suave)}
+.ag-prox{display:flex;align-items:center;gap:8px;margin-top:auto;padding:10px 12px;border-radius:10px;background:rgb(91 127 149/.09);font-size:12.5px;line-height:1.35;color:var(--ag-t2)}
+.ag-estado .ag-gauges{margin-bottom:14px}
+.ag-hechos{display:flex;gap:0;margin:0 0 12px;padding:12px 0 0;border-top:1px solid var(--ag-b2)}
+.ag-hechos span{flex:1 1 0;min-width:0}
+.ag-hechos span+span{padding-left:14px;border-left:1px solid var(--ag-b2)}
+.ag-hechos small{display:block;font-size:11.5px;font-weight:500;color:var(--suave)}
+.ag-hechos b{display:block;margin-top:2px;font-size:13.5px;font-weight:600;color:var(--tinta);white-space:nowrap}
+.ag-hechos b.ok{color:var(--helecho)}
+.ag-prox svg{width:15px;height:15px;flex:none;color:var(--cielo)}
+.ag-prox b{font-weight:600;color:var(--tinta)}
+
+/* KPIs: tarjetas suaves con minigráficas */
+.ag-skin .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;background:none;border:0;border-radius:0;overflow:visible}
+@media(min-width:1100px){.ag-skin .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ag-skin .kpis div{position:relative;display:flex;flex-direction:column;background:var(--hoja);border:1px solid var(--ag-b2);border-radius:14px;box-shadow:none;padding:16px 16px 0;overflow:hidden;min-height:150px}
+.ag-skin .kpis .tag{display:block;font-size:12.5px;font-weight:500;color:var(--suave);padding-right:36px}
+.ag-ki{position:absolute;top:13px;right:13px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgb(95 127 43/.12);color:var(--helecho)}
+.ag-ki svg{width:16px;height:16px}
+.ag-k3 .ag-ki{background:rgb(91 127 149/.14);color:var(--cielo)}
+.ag-k4 .ag-ki{background:var(--musgo);color:var(--lima)}
+.ag-skin .kpis b{display:block;font-family:var(--sans);font-weight:650;font-size:28px;line-height:1.05;letter-spacing:-.03em;margin-top:8px;color:var(--tinta)}
+.ag-skin .kpis small{display:block;margin-top:4px;font-size:12px;color:var(--suave);opacity:1}
+.ag-skin .kpis small.ag-cie{color:var(--cielo);font-weight:500}
+.ag-sube{display:inline-block;padding:1px 6px;margin-right:3px;border-radius:999px;background:rgb(95 127 43/.14);color:var(--helecho);font-weight:600}
+.ag-spark,.ag-barras{display:block;width:calc(100% + 32px);height:38px;margin:auto -16px 0}
+.ag-spark .l{fill:none;stroke:var(--helecho);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.ag-spark .l.c{stroke:var(--cielo)}
+.ag-barras{width:auto;height:34px;margin:auto 0 12px}
+.ag-barras rect{fill:rgb(95 127 43/.28)}
+.ag-barras rect.u{fill:var(--musgo)}
+.ag-flota{display:flex;gap:6px;margin:auto 0 14px}
+.ag-flota i{display:block;flex:1 1 0;height:8px;border-radius:999px;background:var(--helecho)}
+.ag-flota i.m{background:var(--cielo);opacity:.6}
 
 /* en vivo: gráfica + sensores */
 .ag-skin .ag-vivo{margin-top:16px}
-.ag-vivo-g{display:grid;gap:18px;margin-top:14px}
-@media(min-width:1100px){.ag-vivo-g{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}}
-.ag-skin .vivo2{display:inline-flex;align-items:center;gap:7px;flex:none;white-space:nowrap;padding:4px 10px;border-radius:999px;background:rgb(76 175 80/.1);color:var(--ag-verdet);font-size:12px;font-weight:500}
-.ag-skin .vivo2 i{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--ag-verde);box-shadow:0 0 0 3px rgb(76 175 80/.2)}
+.ag-skin .ag-vivo .ct{align-items:flex-start}
+.ag-vivo-g{display:grid;gap:18px;margin-top:16px}
+@media(min-width:1100px){.ag-vivo-g{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}}
+.ag-skin .vivo2{display:inline-flex;align-items:center;gap:7px;flex:none;white-space:nowrap;padding:4px 10px;border-radius:999px;background:rgb(95 127 43/.12);color:var(--helecho)!important;font-size:12px;font-weight:600}
+.ag-skin .vivo2 span{color:inherit}
+.ag-skin .vivo2 i{position:relative;display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--helecho);animation:agLate 1.8s ease-in-out infinite}
+@keyframes agLate{50%{box-shadow:0 0 0 4px rgb(95 127 43/.18)}}
 .ag-skin .grafica{margin-top:0}
-.ag-skin .grafica svg{height:200px}
-@media(min-width:1100px){.ag-skin .ag-vivo .grafica svg{height:236px}}
-.ag-skin .grafica svg g{stroke:#eef2f6}
-.ag-skin #gH{stroke:var(--ag-verde)}
-.ag-skin #gA{fill:rgb(76 175 80/.07)}
-.ag-skin .grafica .ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:12px;color:var(--ag-m);opacity:1}
-.ag-skin .grafica .ley span:before{width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
-.ag-skin .grafica .ley .t:before{background:var(--ag-azul)}.ag-skin .grafica .ley .h:before{background:var(--ag-verde)}
-.ag-skin .grafica .ley .ag-rango{margin-left:auto;color:var(--ag-m2)}
-.ag-skin .grafica .ley .ag-rango:before{display:none}
+.ag-ley-top{display:flex;gap:22px;margin-bottom:12px}
+.ag-ley-top span{display:flex;flex-direction:column;gap:3px;padding-left:12px;position:relative;font-size:12px;font-weight:500;color:var(--suave)}
+.ag-ley-top span:before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:3px;background:var(--helecho)}
+.ag-ley-top .h:before{background:var(--cielo)}
+.ag-ley-top b{order:-1;font-size:18px;font-weight:650;letter-spacing:-.02em;color:var(--tinta)}
+.ag-skin .grafica svg{height:190px}
+@media(min-width:1100px){.ag-skin .ag-vivo .grafica svg{height:206px}}
+.ag-skin .grafica svg path[stroke]{vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.ag-skin .grafica svg g path{vector-effect:non-scaling-stroke}
+.ag-ejex{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;font-weight:500;color:var(--ag-m2)}
 .ag-skin .sensores{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0}
-.ag-skin .sensores div{background:var(--ag-f);border:0;border-radius:10px;padding:12px 12px 11px;min-width:0}
+.ag-skin .sensores div{position:relative;background:var(--ag-f);border:0;border-radius:12px;padding:12px 12px 12px 14px;min-width:0;transition:background .15s}
+.ag-skin .sensores div:hover{background:rgb(23 32 15/.05)}
 .ag-skin .sensores .tag{display:block;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ag-skin .sensores b{font-family:var(--sans);font-weight:650;font-size:19px;line-height:1.1;letter-spacing:-.02em;margin-top:6px;color:var(--ag-t)}
-.ag-skin .sensores b small{font:500 11.5px var(--sans);color:var(--ag-m);opacity:1;margin-left:3px}
-.ag-skin .sensores .barra2{display:block;height:4px;border-radius:4px;background:#e5eaf0;margin-top:10px}
-.ag-skin .sensores .barra2 i{background:var(--ag-verde);border-radius:4px}
-.ag-skin .sensores b.cambia{animation-name:agCambia}
-@keyframes agCambia{30%{color:var(--ag-azul2)}}
+.ag-skin .sensores b{font-family:var(--sans);font-weight:650;font-size:20px;line-height:1.1;letter-spacing:-.025em;margin-top:6px;color:var(--tinta)}
+.ag-skin .sensores b small{font:500 11.5px var(--sans);color:var(--suave);opacity:1;margin-left:3px}
+.ag-skin .sensores .barra2{display:block;height:5px;border-radius:5px;background:rgb(23 32 15/.07);margin-top:10px}
+.ag-skin .sensores .barra2 i{background:var(--helecho);border-radius:5px}
+.ag-skin .sensores div[data-k="hum"] .barra2 i,.ag-skin .sensores div[data-k="suelo"] .barra2 i{background:var(--cielo)}
+.ag-skin .sensores div[data-k="co2"] .barra2 i{background:var(--musgo)}
+.ag-skin .sensores div[data-k="lux"] .barra2 i{background:linear-gradient(90deg,#b9d24f,var(--lima))}
+.ag-skin .sensores div[data-k="uv"] .barra2 i{background:linear-gradient(90deg,var(--helecho),#b9d24f)}
+.ag-skin .sensores b.cambia{animation:agCambia .6s ease}
+@keyframes agCambia{30%{color:var(--helecho)}}
 
 /* robots + mapa */
 .ag-skin .ag-dos{margin-top:16px;gap:16px}
-@media(min-width:1000px){.ag-skin .ag-dos{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+@media(min-width:1000px){.ag-skin .ag-dos{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
 .ag-tabla{overflow-x:auto;margin:10px -8px 0}
 .ag-skin .robots{border-collapse:separate;border-spacing:0;margin-top:0;font-size:13.5px;color:var(--ag-t2)}
-.ag-skin .robots th{font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ag-m);opacity:1;padding:8px 8px 10px;border-bottom:1px solid var(--ag-b2);white-space:nowrap}
+.ag-skin .robots th{font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ag-m2);opacity:1;padding:8px 8px 10px;border-bottom:1px solid var(--ag-b2);white-space:nowrap}
 .ag-skin .robots th:last-child,.ag-skin .robots td:last-child{text-align:right}
-.ag-skin .robots td{padding:11px 8px;border-bottom:1px solid var(--ag-b2);font-variant-numeric:tabular-nums}
+.ag-skin .robots td{padding:10px 8px;border-bottom:1px solid var(--ag-b2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ag-skin .robots tr:last-child td{border-bottom:0}
-.ag-skin .robots tr.f{transition:background .15s}
+.ag-skin .robots tr.f,.ag-skin .robots tr.f:hover,.ag-skin .robots tr.f.sel{background:none;transition:background .15s}
 .ag-skin .robots tr.f:hover td{background:var(--ag-f)}
-.ag-skin .robots tr.f.sel td{background:var(--ag-azulc)}
-.ag-skin .robots tr.f.sel td:first-child{box-shadow:inset 2px 0 0 var(--ag-azul2)}
-.ag-skin .robots td:first-child{border-radius:8px 0 0 8px}.ag-skin .robots td:last-child{border-radius:0 8px 8px 0}
-.ag-skin .robots .nm{display:flex;flex-direction:column;justify-content:center;gap:2px;padding-left:52px;position:relative;min-height:56px}
-.ag-skin .robots .nm:before{content:"";position:absolute;left:8px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:8px;background:rgb(0 87 163/.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230057a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2M20 14h2M15 13v2M9 13v2'/%3E%3C/svg%3E") center/17px no-repeat}
-.ag-skin .robots tr.sel .nm:before{background-color:#fff;box-shadow:0 0 0 1px #dbeafe}
-.ag-skin .robots .nm b{font-weight:600;color:var(--ag-t);white-space:nowrap}
-.ag-skin .robots .nm span{font:400 11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ag-m);opacity:1;white-space:nowrap}
-.ag-skin .est{display:inline-block;border-radius:999px;padding:3px 10px 3px 9px;font-size:12px;font-weight:500;line-height:1.4;text-transform:capitalize;white-space:nowrap;background:rgb(76 175 80/.12);color:var(--ag-verdet)}
-.ag-skin .est:before{display:inline-block;content:"";width:6px;height:6px;margin-right:6px;vertical-align:1px;border-radius:50%;background:var(--ag-verde)}
-.ag-skin .est.man{background:var(--ag-azulc);color:var(--ag-azul)}.ag-skin .est.man:before{background:var(--ag-azul)}
-.ag-skin .est.ina{background:#f1f5f9;color:#475569}.ag-skin .est.ina:before{background:var(--ag-m2)}
-.ag-skin .mapa{margin-top:14px;border:0;border-radius:10px;background:var(--ag-f) radial-gradient(#dfe6ee 1px,transparent 1.2px) 0 0/14px 14px}
-.ag-skin .mapa svg>path{fill:#e4ecf5;stroke:#b8c7d9}
-.ag-skin .mapa svg>text{fill:var(--ag-m2)}
-.ag-skin .mapa .pt text{fill:var(--ag-t2);font-weight:600}
-.ag-skin .mapa .pt circle.p{stroke:#fff;stroke-width:1.5}
-.ag-skin .mapa .pt circle.o{stroke:var(--ag-azul2)}
+.ag-skin .robots tr.f.sel td{background:rgb(95 127 43/.08)}
+.ag-skin .robots td:first-child{border-left:2px solid transparent}.ag-skin .robots tr.f.sel td:first-child{border-left-color:var(--helecho)}
+.ag-skin .robots td:first-child{border-radius:10px 0 0 10px}.ag-skin .robots td:last-child{border-radius:0 10px 10px 0}
+.ag-skin .robots .nm{display:flex;flex-direction:column;justify-content:center;gap:2px;padding-left:52px;position:relative;min-height:54px}
+.ag-skin .robots .nm:before{content:"";position:absolute;left:8px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:9px;background:rgb(95 127 43/.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f7f2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2M20 14h2M15 13v2M9 13v2'/%3E%3C/svg%3E") center/17px no-repeat}
+.ag-skin .robots tr.sel .nm:before{background-color:var(--musgo);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d3ea6a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2M20 14h2M15 13v2M9 13v2'/%3E%3C/svg%3E")}
+.ag-skin .robots .nm b{font-weight:600;color:var(--tinta);white-space:nowrap}
+.ag-skin .robots .nm span{font:500 11.5px var(--sans);letter-spacing:.01em;color:var(--ag-m2);opacity:1;white-space:nowrap}
+.ag-skin .est{display:inline-block;border-radius:999px;padding:3px 10px 3px 9px;font-size:12px;font-weight:600;line-height:1.4;text-transform:capitalize;white-space:nowrap;background:rgb(95 127 43/.14);color:var(--helecho)}
+.ag-skin .est:before{display:inline-block;content:"";width:6px;height:6px;margin:0 6px 0 0;vertical-align:1px;border-radius:50%;background:var(--helecho)}
+.ag-skin .est.man{background:rgb(91 127 149/.16);color:var(--cielo)}.ag-skin .est.man:before{background:var(--cielo)}
+.ag-skin .est.ina{background:rgb(23 32 15/.06);color:var(--suave)}.ag-skin .est.ina:before{background:var(--ag-m2)}
+.ag-bat{display:inline-block;width:34px;height:6px;margin-right:8px;border-radius:6px;background:rgb(23 32 15/.08);vertical-align:1px;overflow:hidden}
+.ag-bat i{display:block;height:100%;border-radius:6px;background:var(--helecho)}
+.ag-bat.baja i{background:var(--teja)}
+.ag-skin .mapa{margin-top:14px;border:0;border-radius:12px;background:var(--hoja) radial-gradient(rgb(23 32 15/.09) 1px,transparent 1.3px) 0 0/14px 14px;box-shadow:inset 0 0 0 1px var(--ag-b2)}
+.ag-skin .mapa svg text{font-family:var(--sans)}
+.ag-skin .mapa .pt text{font-size:8px;font-weight:650;fill:var(--tinta)}
+.ag-skin .mapa .pt circle.p{stroke:#fff;stroke-width:1.6;transition:r .3s}
+.ag-skin .mapa .pt.sel circle.p{r:6}
+.ag-skin .mapa .pt circle.o{fill:none;stroke-width:1.4;opacity:0;animation:none;transform-box:fill-box;transform-origin:center}
+.ag-skin .mapa .pt.vivo circle.o{animation:agPing 2.4s cubic-bezier(.2,.7,.1,1) infinite}
+.ag-skin .mapa .pt.sel circle.o{animation:agPing 1.8s cubic-bezier(.2,.7,.1,1) infinite}
+.ag-skin .mapa .pt:not(.vivo).sel circle.o{animation-duration:2.6s}
+@keyframes agPing{0%{transform:scale(1);opacity:.75}100%{transform:scale(3.6);opacity:0}}
+.ag-ley-mapa{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;font-weight:500;color:var(--suave)}
+.ag-ley-mapa span{display:inline-block;white-space:nowrap}
+.ag-ley-mapa i{display:inline-block;vertical-align:0;margin-right:7px;width:8px;height:8px;border-radius:50%;background:var(--helecho);box-shadow:0 0 0 3px rgb(95 127 43/.16)}
+.ag-ley-mapa i.m{background:var(--cielo);box-shadow:0 0 0 3px rgb(91 127 149/.16)}
+.ag-ley-mapa .ag-zona i{border-radius:3px;background:rgb(211 234 106/.7);box-shadow:none}
 
 /* clima */
 .ag-skin .vista>.dos:first-child{margin-top:0}
 .ag-skin .tres{gap:16px;margin-top:16px}
 .ag-skin .dias{gap:8px;margin-top:14px}
-.ag-skin .dias div{background:var(--ag-f);border:0;border-radius:10px;padding:14px 6px 12px}
-.ag-skin .dias div:first-child{background:var(--ag-azulc);box-shadow:inset 0 0 0 1px #dbeafe}
+.ag-skin .dias div{background:var(--ag-f);border:0;border-radius:12px;padding:14px 10px 12px}
+.ag-skin .dias div.hoy{background:var(--musgo);color:var(--papel)}
 .ag-skin .dias .tag{display:block;font-size:12px;font-weight:600;color:var(--ag-t2);text-align:center}
-.ag-skin .dias svg{width:28px;height:28px;margin:10px auto;color:var(--ag-azul);stroke-width:1.6}
-.ag-skin .dias b{display:block;font-family:var(--sans);font-weight:650;font-size:19px;letter-spacing:-.02em;color:var(--ag-t)}
-.ag-skin .dias small{margin-top:2px;font-size:11.5px;color:var(--ag-m);opacity:1}
-.ag-skin .sim input{margin-top:18px;accent-color:var(--ag-azul)}
-.ag-skin .vaso{height:32px;border-radius:8px;background:#f1f5f9;margin-top:12px}
-.ag-skin .vaso i{background:linear-gradient(90deg,#93c5fd,#2563eb);border-radius:8px}
-.ag-skin .vaso span{font:600 12px var(--sans);color:var(--ag-t)}
-.ag-skin .sim p{margin-top:12px;font-size:13.5px;line-height:1.55;color:#475569;opacity:1}
-.ag-skin .ag-reco{background:linear-gradient(180deg,#f5f9ff,#fff 70%);border-color:#dbeafe}
+.ag-skin .dias .hoy .tag{color:var(--lima)}
+.ag-skin .dias svg{width:30px;height:30px;margin:10px auto;color:var(--helecho)}
+.ag-skin .dias .lluvia svg{color:var(--cielo)}
+.ag-skin .dias .hoy svg{color:var(--lima)}
+.ag-skin .dias b{display:block;font-family:var(--sans);font-weight:650;font-size:20px;letter-spacing:-.025em;color:var(--tinta)}
+.ag-skin .dias .hoy b{color:#fff}
+.ag-skin .dias small{margin-top:2px;font-size:11.5px;color:var(--suave);opacity:1}
+.ag-skin .dias .hoy small{color:rgb(241 237 226/.7)}
+.ag-skin .dias .ll{display:block;height:4px;margin:10px 4px 0;border-radius:4px;background:rgb(23 32 15/.08);overflow:hidden}
+.ag-skin .dias .ll i{display:block;height:100%;border-radius:4px;background:var(--cielo)}
+.ag-skin .dias .hoy .ll{background:rgb(241 237 226/.18)}
+.ag-skin .dias .hoy .ll i{background:var(--lima)}
+.ag-skin .dias small.pp{margin-top:5px;font-weight:600;color:var(--cielo)}
+.ag-skin .dias .hoy small.pp{color:var(--lima)}
+.ag-skin .sim input{margin-top:18px;accent-color:var(--musgo)}
+.ag-skin .vaso{height:34px;border-radius:10px;background:rgb(91 127 149/.1);margin-top:12px}
+.ag-skin .vaso i{background:linear-gradient(90deg,rgb(91 127 149/.45),var(--cielo));border-radius:10px}
+.ag-skin .vaso span{font:650 12.5px var(--sans);color:var(--tinta)}
+.ag-skin .sim p{margin-top:12px;font-size:13.5px;line-height:1.55;color:var(--ag-t2);opacity:1}
+.ag-skin .ag-reco{background:linear-gradient(160deg,rgb(211 234 106/.32),rgb(211 234 106/.06) 60%,#fff);border-color:rgb(95 127 43/.18)}
+.ag-reco-p{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgb(95 127 43/.16);font-size:13px;font-weight:600;color:var(--musgo)}
+.ag-reco-p svg{width:16px;height:16px;flex:none;color:var(--helecho)}
 
 /* listas: cultivo y precios */
 .ag-skin .precios{margin-top:10px}
 .ag-skin .precios li{align-items:center;padding:11px 0;border-bottom:1px solid var(--ag-b2);font-size:13.5px;color:var(--ag-t2)}
 .ag-skin .precios li:last-child{border-bottom:0}
-.ag-skin .precios li span:nth-child(2){font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ag-t);font-variant-numeric:tabular-nums}
+.ag-skin .precios li span:nth-child(2){font-family:var(--sans);font-size:14px;font-weight:650;color:var(--tinta);font-variant-numeric:tabular-nums}
 .ag-skin .precios li small{width:auto;min-width:64px;text-align:center;font:600 11.5px var(--sans);padding:3px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
-.ag-skin .sube{color:var(--ag-verdet);background:rgb(76 175 80/.12)}.ag-skin .baja{color:#b91c1c;background:#fef2f2}
-.ag-skin .precios.clic li{padding:10px 10px;margin:0 -10px;border-radius:8px;border-bottom:0;transition:background .15s}
+.ag-skin .sube{color:var(--helecho);background:rgb(95 127 43/.14)}.ag-skin .baja{color:var(--suave);background:rgb(23 32 15/.06)}
+.ag-skin .precios.clic li{padding:10px 10px;margin:0 -10px;border-radius:10px;border-bottom:0;transition:background .15s}
 .ag-skin .precios.clic li+li{box-shadow:0 -1px 0 var(--ag-b2)}
 .ag-skin .precios.clic li:hover{background:var(--ag-f)}
-.ag-skin .precios.clic li.sel{background:var(--ag-azulc);box-shadow:none}
+.ag-skin .precios.clic li.sel{background:rgb(95 127 43/.09);box-shadow:none}
 .ag-skin .precios.clic li.sel+li{box-shadow:none}
-.ag-skin .precios.clic li.sel span:first-child{color:var(--ag-azul);font-weight:600}
+.ag-skin .precios.clic li.sel span:first-child{color:var(--musgo);font-weight:600}
 @media(min-width:1000px){.ag-skin .ag-merc{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
-.ag-skin #prL[stroke="#5f7f2b"]{stroke:var(--ag-verde)}
-.ag-skin #prL[stroke="#b5512d"]{stroke:#dc2626}
-.ag-skin #prA{fill:rgb(0 87 163/.05)}
 
 /* asistente */
-.ag-skin .chat{gap:10px;margin-top:16px}
-.ag-skin .chat p{max-width:78%;font-size:13.5px;line-height:1.55;padding:10px 14px;border-radius:14px}
-.ag-skin .chat .yo2{background:var(--ag-azul);color:#fff;border-bottom-right-radius:4px}
-.ag-skin .chat .ia{background:#f1f5f9;color:var(--ag-t);border-bottom-left-radius:4px}
-.ag-skin .chat .ia em{font-size:inherit;font-style:normal;font-weight:600;color:var(--ag-azul)}
+.ag-ia-t{display:flex;align-items:center;gap:12px;min-width:0}
+.ag-ia-t .tag{display:block;margin-top:1px;text-align:left!important}
+.ag-ia-av{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--musgo);color:var(--lima)}
+.ag-ia-av svg{width:18px;height:18px}
+.ag-skin .chat{gap:10px;margin-top:18px}
+.ag-skin .chat p{max-width:78%;font-size:13.5px;line-height:1.55;padding:10px 14px;border-radius:16px}
+.ag-skin .chat .yo2{background:var(--musgo);color:var(--papel);border-bottom-right-radius:5px}
+.ag-skin .chat .ia{background:var(--papel);color:var(--tinta);border-bottom-left-radius:5px}
+.ag-skin .chat .ia em{font-size:inherit;font-style:normal;font-weight:600;color:var(--helecho)}
 .ag-skin #chatMas{display:flex;flex-direction:column;gap:10px}
 .ag-skin #chatMas:empty{display:none}
 .ag-skin .sug{gap:6px;margin-top:6px}
-.ag-skin .sug button{flex:none;font:500 12.5px var(--sans);color:var(--ag-t2);background:#fff;border:1px solid var(--ag-b);border-radius:999px;padding:6px 12px;transition:background .15s,border-color .15s,color .15s}
-.ag-skin .sug button:hover{background:var(--ag-azulc);border-color:#bfdbfe;color:var(--ag-azul)}
-.ag-skin .sug button.on{background:var(--ag-azul);border-color:var(--ag-azul);color:#fff}
-.ag-skin .chat .escr{gap:8px;margin-top:6px;padding:6px;border:1px solid var(--ag-b);border-radius:12px;background:#fff;box-shadow:0 1px 2px rgb(15 23 42/.04)}
-.ag-skin .chat .escr:focus-within{border-color:#93c5fd;box-shadow:0 0 0 3px rgb(37 99 235/.12)}
-.ag-skin .chat .escr input{min-width:0;border:0;border-radius:8px;padding:8px 10px;font:400 13.5px var(--sans);color:var(--ag-t);background:none}
+.ag-skin .sug button{flex:none;font:500 12.5px var(--sans);color:var(--ag-t2);background:#fff;border:1px solid var(--linea);border-radius:999px;padding:6px 12px;transition:background .15s,border-color .15s,color .15s}
+.ag-skin .sug button:hover{background:rgb(95 127 43/.08);border-color:rgb(95 127 43/.3);color:var(--musgo)}
+.ag-skin .sug button.on{background:var(--musgo);border-color:var(--musgo);color:var(--papel)}
+.ag-skin .chat .escr{gap:8px;margin-top:6px;padding:6px;border:1px solid var(--linea);border-radius:14px;background:#fff;box-shadow:0 1px 2px rgb(23 32 15/.04)}
+.ag-skin .chat .escr:focus-within{border-color:rgb(95 127 43/.55);box-shadow:0 0 0 3px rgb(95 127 43/.14)}
+.ag-skin .chat .escr input{min-width:0;border:0;border-radius:8px;padding:8px 10px;font:400 13.5px var(--sans);color:var(--tinta);background:none}
 .ag-skin .chat .escr input::placeholder{color:var(--ag-m2)}
-.ag-skin .chat .escr button{flex:none;width:36px;height:36px;border-radius:8px;background:var(--ag-azul);color:#fff;font-size:16px}
-.ag-skin .chat .escr button:hover{background:#004c8f}
+.ag-skin .chat .escr button{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--musgo);color:var(--lima)}
+.ag-skin .chat .escr button svg{width:17px;height:17px}
+.ag-skin .chat .escr button:hover{background:#1c2e14}
 
 /* noticias */
 .ag-skin #nf{margin-top:14px}
 .ag-skin .noticias{margin-top:8px}
-.ag-skin .noticias li{position:relative;padding:13px 30px 13px 0;border-bottom:1px solid var(--ag-b2)}
+.ag-skin .noticias li{position:relative;padding:14px 30px 14px 16px;border-bottom:1px solid var(--ag-b2)}
 .ag-skin .noticias li:last-child{border-bottom:0}
-.ag-skin .noticias li:after{content:"";position:absolute;right:2px;top:50%;width:16px;height:16px;margin-top:-8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/16px no-repeat}
-.ag-skin .noticias li .tag{font-size:12px;color:var(--ag-azul);text-align:left}
-.ag-skin .noticias li b{font-weight:600;font-size:14px;line-height:1.4;letter-spacing:-.005em;margin-top:3px;color:var(--ag-t)}
+.ag-skin .noticias li:before{content:"";position:absolute;left:0;top:18px;width:6px;height:6px;border-radius:50%;background:var(--helecho)}
+.ag-skin .noticias li[data-c="Clima"]:before{background:var(--cielo)}
+.ag-skin .noticias li[data-c="Mercado"]:before{background:var(--musgo)}
+.ag-skin .noticias li[data-c="Tecnología"]:before{background:#b9d24f}
+.ag-skin .noticias li:after{content:"";position:absolute;right:2px;top:50%;width:16px;height:16px;margin-top:-8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317200f' stroke-opacity='.35' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/16px no-repeat}
+.ag-skin .noticias li .tag{font-size:12px;font-weight:600;color:var(--helecho);text-align:left}
+.ag-skin .noticias li b{font-weight:600;font-size:14px;line-height:1.4;letter-spacing:-.005em;margin-top:3px;color:var(--tinta)}
 
 /* pie de la maqueta */
 .app.ag-skin .aviso{padding:2px 24px 14px;border:0;font-size:11.5px;color:var(--ag-m2);opacity:1}
@@ -687,27 +804,42 @@ footer .tag{opacity:.55;font-size:10px}
 .ag{min-height:0}
 .ag-side{padding:10px 8px 0}
 .ag-logo,.ag-grupo,.ag-pie{display:none}
-.app.ag-skin .tabs{flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 2px 2px}
+.app.ag-skin .tabs{flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .app.ag-skin .tabs::-webkit-scrollbar{display:none}
 .app.ag-skin .tabs button{width:auto;flex:none;height:34px;padding:0 12px;font-size:13px}
 .app.ag-skin .tabs button.on:before{display:none}
 .ag-main{margin:8px}
-.ag-cab{flex-wrap:wrap;padding:16px;gap:12px}
+.ag-cab{padding:14px 16px;gap:12px}
 .ag-h1{font-size:18px}
-.ag-cab p{font-size:13px}
-.ag-bt2{display:none}
-.ag-bt{height:34px;padding:0 12px;font-size:13px}
-.app.ag-skin .cuerpo{padding:14px}
+.ag-cab p{font-size:12.5px}
+.ag-bt,.ag-bt2{display:none}
+.ag-yo{display:grid;width:32px;height:32px;font-size:12px}
+.app.ag-skin .cuerpo{padding:12px}
 .ag-skin .caja{padding:16px}
 .ag-skin .caja .ct{flex-wrap:wrap;align-items:baseline}
 .ag-skin .caja .ct .tag{text-align:left}
-.ag-skin .kpis div{padding:14px}
-.ag-skin .kpis div:after{width:26px;height:26px;top:12px;right:12px;background-size:14px}
+.ag-finca,.ag-finca-c{min-height:236px}
+.ag-finca-c{padding:12px 14px 14px}
+.ag-finca-b{left:14px;right:14px;bottom:14px}
+.ag-finca-h{font-size:21px}
+.ag-finca-top .ag-vidrio+.ag-vidrio{display:none}
+.ag-finca-l{gap:6px}
+.ag-finca-l span{padding:7px 9px 8px}
+.ag-finca-l b{font-size:16px}
+.ag-finca-l small{font-size:11px}
+.ag-skin .kpis{gap:8px;margin-top:12px}
+.ag-skin .kpis div{padding:13px 13px 0;min-height:132px}
+.ag-ki{width:26px;height:26px;top:11px;right:11px}
+.ag-ki svg{width:14px;height:14px}
 .ag-skin .kpis .tag{padding-right:30px;font-size:12px}
-.ag-skin .kpis b{font-size:22px}
-.ag-skin .grafica svg{height:160px}
-.ag-skin .robots th:nth-child(3),.ag-skin .robots td:nth-child(3){display:none}
-.ag-skin .robots th:nth-child(2),.ag-skin .robots td:nth-child(2){text-align:right;border-radius:0 8px 8px 0}
+.ag-skin .kpis b{font-size:23px}
+.ag-skin .kpis small{font-size:11.5px}
+.ag-spark{width:calc(100% + 26px);margin:auto -13px 0}
+.ag-skin .ag-vivo,.ag-skin .ag-dos,.ag-hoy{gap:12px}
+.ag-skin .ag-vivo,.ag-skin .ag-dos{margin-top:12px}
+.ag-skin .grafica svg{height:150px}
+.ag-skin .robots th:nth-child(3),.ag-skin .robots td:nth-child(3),.ag-skin .robots th:nth-child(4),.ag-skin .robots td:nth-child(4){display:none}
+.ag-skin .robots th:nth-child(2),.ag-skin .robots td:nth-child(2){text-align:right;border-radius:0 10px 10px 0}
 .ag-skin .robots .nm{padding-left:46px}
 .ag-skin .dias{gap:4px}
 .ag-skin .dias div{padding:10px 2px}
@@ -717,7 +849,7 @@ footer .tag{opacity:.55;font-size:10px}
 .ag-skin .chat p{max-width:90%}
 .app.ag-skin .aviso{padding:0 16px 12px}
 }
-@media(prefers-reduced-motion:reduce){.app.ag-skin .vista.on{animation:none}.ag-skin .tabs button,.ag-skin .robots tr.f,.ag-skin .sug button,.ag-skin .precios.clic li,.ag-skin .sensores .barra2 i,.ag-skin .vaso i{transition:none}.ag-skin .sensores b.cambia,.ag-skin .vivo2 i,.ag-skin .mapa .pt.sel circle.o{animation:none}}
+@media(prefers-reduced-motion:reduce){.app.ag-skin .vista.on{animation:none}.ag-skin .tabs button,.ag-skin .robots tr.f,.ag-skin .sug button,.ag-skin .precios.clic li,.ag-skin .sensores .barra2 i,.ag-skin .vaso i,.ag-gg .va,.ag-skin .mapa .pt circle.p{transition:none}.ag-skin .sensores b.cambia,.ag-skin .vivo2 i,.ag-skin .mapa .pt circle.o{animation:none!important}}
 /*@@PANEL-CSS-END@@*/
 /*@@PULIDO-CSS-START@@*/
 /* pulido: ritmo, rejilla y medida (solo CSS, sin tocar hero, navs, panel ni logo) */
@@ -999,7 +1131,7 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
 
 <!--@@PANEL-HTML-START@@-->
     <div class="app ag-skin" data-r>
-      <div class="cromo" aria-hidden="true"><i></i><i></i><i></i><span>agrotico.cr/panel</span></div>
+      <div class="cromo" aria-hidden="true"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="10" x="5" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>agrotico.cr/panel</span></div>
       <div class="ag">
       <aside class="ag-side">
         <div class="ag-logo"><svg class="ag-logo-svg" aria-label="Agrótico" width="429" height="188" viewBox="0 0 429 188" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1038,13 +1170,14 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
 </svg></div>
         <p class="ag-grupo">Menú</p>
         <nav class="tabs" role="tablist">
-          <button class="on" data-v="inicio" data-t="Dashboard de Robots" data-s="Gestiona y monitorea tus robots agrícolas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+          <button class="on" data-v="inicio" data-t="Dashboard de Robots" data-s="Gestiona y monitorea tus robots agrícolas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="#5f7f2b" fill-opacity=".28" x="3" y="3" width="7" height="9" rx="1"/><rect fill="#5f7f2b" fill-opacity=".28" x="14" y="3" width="7" height="5" rx="1"/><rect fill="#5f7f2b" fill-opacity=".28" x="14" y="12" width="7" height="9" rx="1"/><rect fill="#5f7f2b" fill-opacity=".28" x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
           <button data-v="ia" data-t="AI Assistant" data-s="Preguntale a tu campo con los datos de tus robots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>AI Assistant</button>
           <button data-v="clima" data-t="Clima" data-s="Pronóstico y condiciones para tu cultivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>Clima</button>
           <button data-v="mercado" data-t="Precios" data-s="Precios de mercado por kilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Precios</button>
           <button data-v="noticias" data-t="Noticias" data-s="Noticias del agro en Costa Rica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>Noticias</button>
         </nav>
         <div class="ag-pie">
+          <div class="ag-cuenta"><i class="ag-av">EM</i><span class="ag-quien"><b>Esteban</b><small>Finca El Mirador</small></span></div>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Configuración</span>
           <span class="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Cerrar sesión</span>
         </div>
@@ -1053,59 +1186,121 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
         <div class="ag-cab">
           <div class="ag-tit"><h3 class="ag-h1" id="agT">Dashboard de Robots</h3><p id="agS">Gestiona y monitorea tus robots agrícolas</p></div>
           <div class="ag-acc">
+            <span class="ag-bt2 ag-ico" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i></i></span>
             <span class="ag-bt2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Últimas 24 h</span>
             <span class="ag-bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Vincular Robot</span>
+            <i class="ag-av ag-yo" aria-label="Esteban, Finca El Mirador">EM</i>
           </div>
         </div>
       <div class="cuerpo">
         <div class="vista on" data-vista="inicio">
+
+          <div class="ag-hoy">
+            <div class="ag-finca">
+              <img src="{{IMG:valle}}" alt="Finca El Mirador al amanecer, con la casa y los cafetales">
+              <div class="ag-finca-c">
+                <div class="ag-finca-top">
+                  <span class="ag-vidrio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Finca El Mirador · Tarrazú</span>
+                  <span class="ag-vidrio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>23° · Parcial</span>
+                </div>
+                <div class="ag-finca-b">
+                <div class="ag-finca-txt">
+                  <p class="ag-finca-k"><i></i>Hoy en tu finca</p>
+                  <p class="ag-finca-h">Buenos días, Esteban</p>
+                  <p class="ag-finca-p">Tus cultivos van bien. 2 de 3 robots midiendo en vivo.</p>
+                </div>
+                <div class="ag-finca-l">
+                  <span><small>Temperatura</small><b id="fT">21,4<em>°C</em></b></span>
+                  <span><small>Humedad</small><b id="fH">78<em>%</em></b></span>
+                  <span><small>Lluvia hoy</small><b>40<em>%</em></b></span>
+                </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="caja ag-estado">
+              <div class="ct"><h3>Estado del campo</h3><span class="tag" id="ggR">AS01</span></div>
+              <div class="ag-gauges">
+                <div class="ag-gg ag-gg-s"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42" fill="none" stroke="#17200f" stroke-opacity=".07" stroke-width="8" stroke-linecap="round" stroke-dasharray="197.9 263.9" transform="rotate(135 50 50)"/><circle class="va" id="ggS" cx="50" cy="50" r="42" fill="none" stroke="#5b7f95" stroke-width="8" stroke-linecap="round" stroke-dasharray="75.2 263.9" transform="rotate(135 50 50)"/></svg><b id="ggSv">38<em>%</em></b><span>Suelo</span></div>
+                <div class="ag-gg ag-gg-b"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42" fill="none" stroke="#17200f" stroke-opacity=".07" stroke-width="8" stroke-linecap="round" stroke-dasharray="197.9 263.9" transform="rotate(135 50 50)"/><circle class="va" id="ggB" cx="50" cy="50" r="42" fill="none" stroke="#5f7f2b" stroke-width="8" stroke-linecap="round" stroke-dasharray="170.2 263.9" transform="rotate(135 50 50)"/></svg><b id="ggBv">86<em>%</em></b><span>Batería</span></div>
+                <div class="ag-gg ag-gg-t"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42" fill="none" stroke="#17200f" stroke-opacity=".07" stroke-width="8" stroke-linecap="round" stroke-dasharray="197.9 263.9" transform="rotate(135 50 50)"/><circle class="va" id="ggA" cx="50" cy="50" r="42" fill="none" stroke="#24391a" stroke-width="8" stroke-linecap="round" stroke-dasharray="126.7 263.9" transform="rotate(135 50 50)"/></svg><b id="ggAv">64<em>%</em></b><span>Tanque</span></div>
+              </div>
+              <div class="ag-hechos"><span><small>Última lectura</small><b id="ggU">hace 2 min</b></span><span><small>Alertas</small><b class="ok">Ninguna</b></span></div>
+              <p class="ag-prox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><span id="ggTxt">Próximo riego: <b>mañana 6:00</b> · 15 min</span></p>
+            </div>
+          </div>
+
           <div class="kpis">
-            <div><span class="tag">Total robots</span><b data-n="3">0</b><small>Vinculados a tu cuenta</small></div>
-            <div><span class="tag">Robots activos</span><b data-n="2">0</b><small>1 en mantenimiento</small></div>
-            <div><span class="tag">Total lecturas</span><b data-n="18432">0</b><small>Desde agosto</small></div>
-            <div><span class="tag">Lecturas hoy</span><b data-n="864">0</b><small>Cada 5 minutos</small></div>
+            <div class="ag-k1"><span class="tag">Total robots</span><i class="ag-ki"><svg viewBox="0 0 24 24" fill="none" stroke="#5f7f2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></i><b data-n="3">3</b><small>Vinculados a tu cuenta</small><span class="ag-flota" aria-hidden="true"><i></i><i></i><i class="m"></i></span></div>
+            <div class="ag-k2"><span class="tag">Robots activos</span><i class="ag-ki"><svg viewBox="0 0 24 24" fill="none" stroke="#5f7f2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></i><b data-n="2">2</b><small class="ag-cie">1 en mantenimiento</small><svg class="ag-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agSp2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f7f2b" stop-opacity=".22"/><stop offset="1" stop-color="#5f7f2b" stop-opacity="0"/></linearGradient></defs><path class="a" fill="url(#agSp2)" d="M0.0 25.0 C1.8 23.8 7.3 16.8 10.9 18.0 C14.5 19.2 18.2 33.2 21.8 32.0 C25.5 30.8 29.1 13.3 32.7 11.0 C36.4 8.7 40.0 19.2 43.6 18.0 C47.3 16.8 50.9 5.2 54.5 4.0 C58.2 2.8 61.8 8.7 65.5 11.0 C69.1 13.3 72.7 19.2 76.4 18.0 C80.0 16.8 83.6 5.2 87.3 4.0 C90.9 2.8 94.5 11.0 98.2 11.0 C101.8 11.0 105.5 4.0 109.1 4.0 C112.7 4.0 118.2 9.8 120.0 11.0 L120 36 L0 36 Z"/><path class="l" fill="none" stroke="#5f7f2b" stroke-width="2" d="M0.0 25.0 C1.8 23.8 7.3 16.8 10.9 18.0 C14.5 19.2 18.2 33.2 21.8 32.0 C25.5 30.8 29.1 13.3 32.7 11.0 C36.4 8.7 40.0 19.2 43.6 18.0 C47.3 16.8 50.9 5.2 54.5 4.0 C58.2 2.8 61.8 8.7 65.5 11.0 C69.1 13.3 72.7 19.2 76.4 18.0 C80.0 16.8 83.6 5.2 87.3 4.0 C90.9 2.8 94.5 11.0 98.2 11.0 C101.8 11.0 105.5 4.0 109.1 4.0 C112.7 4.0 118.2 9.8 120.0 11.0"/></svg></div>
+            <div class="ag-k3"><span class="tag">Total lecturas</span><i class="ag-ki"><svg viewBox="0 0 24 24" fill="none" stroke="#5b7f95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></i><b data-n="18432">18.432</b><small><span class="ag-sube">+12 %</span> este mes</small><svg class="ag-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agSp3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7f95" stop-opacity=".24"/><stop offset="1" stop-color="#5b7f95" stop-opacity="0"/></linearGradient></defs><path class="a" fill="url(#agSp3)" d="M0.0 32.0 C1.8 31.7 7.3 30.8 10.9 30.2 C14.5 29.6 18.2 29.3 21.8 28.4 C25.5 27.5 29.1 25.6 32.7 24.7 C36.4 23.8 40.0 23.8 43.6 22.9 C47.3 22.0 50.9 20.2 54.5 19.3 C58.2 18.4 61.8 18.1 65.5 17.5 C69.1 16.8 72.7 16.5 76.4 15.6 C80.0 14.7 83.6 12.9 87.3 12.0 C90.9 11.1 94.5 11.1 98.2 10.2 C101.8 9.3 105.5 7.6 109.1 6.5 C112.7 5.5 118.2 4.4 120.0 4.0 L120 36 L0 36 Z"/><path class="l c" fill="none" stroke="#5b7f95" stroke-width="2" d="M0.0 32.0 C1.8 31.7 7.3 30.8 10.9 30.2 C14.5 29.6 18.2 29.3 21.8 28.4 C25.5 27.5 29.1 25.6 32.7 24.7 C36.4 23.8 40.0 23.8 43.6 22.9 C47.3 22.0 50.9 20.2 54.5 19.3 C58.2 18.4 61.8 18.1 65.5 17.5 C69.1 16.8 72.7 16.5 76.4 15.6 C80.0 14.7 83.6 12.9 87.3 12.0 C90.9 11.1 94.5 11.1 98.2 10.2 C101.8 9.3 105.5 7.6 109.1 6.5 C112.7 5.5 118.2 4.4 120.0 4.0"/></svg></div>
+            <div class="ag-k4"><span class="tag">Lecturas hoy</span><i class="ag-ki"><svg viewBox="0 0 24 24" fill="none" stroke="#d3ea6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></i><b data-n="864">864</b><small>Cada 5 minutos</small><svg class="ag-barras" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><rect fill="#5f7f2b" fill-opacity=".28" x="1" y="26" width="6" height="10" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="11" y="24" width="6" height="12" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="21" y="21" width="6" height="15" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="31" y="18" width="6" height="18" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="41" y="20" width="6" height="16" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="51" y="14" width="6" height="22" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="61" y="11" width="6" height="25" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="71" y="13" width="6" height="23" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="81" y="8" width="6" height="28" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="91" y="10" width="6" height="26" rx="1.5"/><rect fill="#5f7f2b" fill-opacity=".28" x="101" y="5" width="6" height="31" rx="1.5"/><rect class="u" fill="#24391a" x="111" y="2" width="6" height="34" rx="1.5"/></svg></div>
           </div>
 
           <div class="caja ag-vivo">
-            <div class="ct"><h3 id="rbNombre">AS01 · Cafetal</h3><span class="tag vivo2" id="rbHora"><i></i>En vivo · <span id="hace">ahora</span></span></div>
+            <div class="ct"><div class="ag-ct-t"><h3 id="rbNombre">AS01 · Cafetal</h3><span class="tag">Temperatura y humedad del aire, últimas 24 h</span></div><span class="tag vivo2" id="rbHora"><i></i>En vivo · <span id="hace">ahora</span></span></div>
             <div class="ag-vivo-g">
               <div class="grafica">
+                <div class="ag-ley-top"><span class="t"><b id="lgT">21,4 °C</b>Temperatura</span><span class="h"><b id="lgH">78 %</b>Humedad</span></div>
                 <svg id="graf" viewBox="0 0 600 190" preserveAspectRatio="none">
-                  <g stroke="rgb(23 32 15/.08)"><path d="M0 40H600M0 95H600M0 150H600"/></g>
-                  <path id="gH" fill="none" stroke="#16a34a" stroke-width="2"/>
-                  <path id="gT" fill="none" stroke="#0057a3" stroke-width="2"/>
-                  <path id="gA" fill="rgb(22 163 74/.08)"/>
+                  <defs>
+                    <linearGradient id="agGT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f7f2b" stop-opacity=".26"/><stop offset="1" stop-color="#5f7f2b" stop-opacity="0"/></linearGradient>
+                    <linearGradient id="agGH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7f95" stop-opacity=".2"/><stop offset="1" stop-color="#5b7f95" stop-opacity="0"/></linearGradient>
+                  </defs>
+                  <g stroke="rgb(23 32 15/.07)" stroke-dasharray="3 5"><path d="M0 18H600M0 95H600M0 172H600"/></g>
+                  <path id="gA" fill="url(#agGH)" d="M0.0 35.1 C4.3 34.1 17.4 31.2 26.1 29.3 C34.8 27.4 43.5 25.4 52.2 23.7 C60.9 22.1 69.6 20.4 78.3 19.3 C87.0 18.2 95.7 16.6 104.3 17.0 C113.0 17.4 121.7 18.4 130.4 21.8 C139.1 25.1 147.8 31.9 156.5 37.0 C165.2 42.2 173.9 47.4 182.6 52.8 C191.3 58.1 200.0 64.0 208.7 68.9 C217.4 73.8 226.1 78.0 234.8 82.0 C243.5 86.0 252.2 90.0 260.9 92.8 C269.6 95.5 278.3 97.7 287.0 98.5 C295.7 99.2 304.3 98.6 313.0 97.3 C321.7 96.0 330.4 92.9 339.1 90.8 C347.8 88.7 356.5 86.8 365.2 84.6 C373.9 82.4 382.6 80.4 391.3 77.8 C400.0 75.2 408.7 71.8 417.4 68.9 C426.1 65.9 434.8 62.9 443.5 60.3 C452.2 57.6 460.9 55.3 469.6 53.0 C478.3 50.7 487.0 48.3 495.7 46.4 C504.3 44.4 513.0 42.9 521.7 41.4 C530.4 39.9 539.1 38.7 547.8 37.5 C556.5 36.2 565.2 34.9 573.9 33.9 C582.6 33.0 595.7 32.1 600.0 31.7 L600 190 L0 190 Z"/>
+                  <path id="gTA" fill="url(#agGT)" d="M0.0 114.3 C4.3 115.1 17.4 117.5 26.1 119.1 C34.8 120.7 43.5 122.4 52.2 123.9 C60.9 125.3 69.6 126.8 78.3 127.7 C87.0 128.7 95.7 130.3 104.3 129.7 C113.0 129.0 121.7 127.7 130.4 123.9 C139.1 120.0 147.8 112.3 156.5 106.5 C165.2 100.8 173.9 95.0 182.6 89.2 C191.3 83.4 200.0 77.0 208.7 71.9 C217.4 66.8 226.1 62.4 234.8 58.4 C243.5 54.4 252.2 50.4 260.9 47.8 C269.6 45.3 278.3 43.3 287.0 43.0 C295.7 42.7 304.3 44.0 313.0 45.9 C321.7 47.8 330.4 51.8 339.1 54.6 C347.8 57.3 356.5 59.7 365.2 62.3 C373.9 64.8 382.6 67.1 391.3 70.0 C400.0 72.9 408.7 76.6 417.4 79.6 C426.1 82.6 434.8 85.7 443.5 88.3 C452.2 90.8 460.9 92.9 469.6 95.0 C478.3 97.1 487.0 99.2 495.7 100.8 C504.3 102.4 513.0 103.5 521.7 104.6 C530.4 105.7 539.1 106.5 547.8 107.5 C556.5 108.5 565.2 109.6 573.9 110.4 C582.6 111.2 595.7 112.0 600.0 112.3 L600 190 L0 190 Z"/>
+                  <path id="gH" fill="none" stroke="#5b7f95" stroke-width="2" d="M0.0 35.1 C4.3 34.1 17.4 31.2 26.1 29.3 C34.8 27.4 43.5 25.4 52.2 23.7 C60.9 22.1 69.6 20.4 78.3 19.3 C87.0 18.2 95.7 16.6 104.3 17.0 C113.0 17.4 121.7 18.4 130.4 21.8 C139.1 25.1 147.8 31.9 156.5 37.0 C165.2 42.2 173.9 47.4 182.6 52.8 C191.3 58.1 200.0 64.0 208.7 68.9 C217.4 73.8 226.1 78.0 234.8 82.0 C243.5 86.0 252.2 90.0 260.9 92.8 C269.6 95.5 278.3 97.7 287.0 98.5 C295.7 99.2 304.3 98.6 313.0 97.3 C321.7 96.0 330.4 92.9 339.1 90.8 C347.8 88.7 356.5 86.8 365.2 84.6 C373.9 82.4 382.6 80.4 391.3 77.8 C400.0 75.2 408.7 71.8 417.4 68.9 C426.1 65.9 434.8 62.9 443.5 60.3 C452.2 57.6 460.9 55.3 469.6 53.0 C478.3 50.7 487.0 48.3 495.7 46.4 C504.3 44.4 513.0 42.9 521.7 41.4 C530.4 39.9 539.1 38.7 547.8 37.5 C556.5 36.2 565.2 34.9 573.9 33.9 C582.6 33.0 595.7 32.1 600.0 31.7"/>
+                  <path id="gT" fill="none" stroke="#5f7f2b" stroke-width="2.5" d="M0.0 114.3 C4.3 115.1 17.4 117.5 26.1 119.1 C34.8 120.7 43.5 122.4 52.2 123.9 C60.9 125.3 69.6 126.8 78.3 127.7 C87.0 128.7 95.7 130.3 104.3 129.7 C113.0 129.0 121.7 127.7 130.4 123.9 C139.1 120.0 147.8 112.3 156.5 106.5 C165.2 100.8 173.9 95.0 182.6 89.2 C191.3 83.4 200.0 77.0 208.7 71.9 C217.4 66.8 226.1 62.4 234.8 58.4 C243.5 54.4 252.2 50.4 260.9 47.8 C269.6 45.3 278.3 43.3 287.0 43.0 C295.7 42.7 304.3 44.0 313.0 45.9 C321.7 47.8 330.4 51.8 339.1 54.6 C347.8 57.3 356.5 59.7 365.2 62.3 C373.9 64.8 382.6 67.1 391.3 70.0 C400.0 72.9 408.7 76.6 417.4 79.6 C426.1 82.6 434.8 85.7 443.5 88.3 C452.2 90.8 460.9 92.9 469.6 95.0 C478.3 97.1 487.0 99.2 495.7 100.8 C504.3 102.4 513.0 103.5 521.7 104.6 C530.4 105.7 539.1 106.5 547.8 107.5 C556.5 108.5 565.2 109.6 573.9 110.4 C582.6 111.2 595.7 112.0 600.0 112.3"/>
                 </svg>
-                <div class="ley"><span class="t">Temperatura °C</span><span class="h">Humedad relativa %</span><span class="ag-rango">Últimas 24 h</span></div>
+                <div class="ag-ejex" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Ahora</span></div>
               </div>
-              <div class="sensores" id="sens"></div>
+              <div class="sensores" id="sens">
+                <div data-k="temp"><span class="tag">Temperatura ambiente</span><b data-k="temp">21,4<small>°C</small></b><span class="barra2"><i data-w="54" style="width:54%"></i></span></div>
+                <div data-k="hum"><span class="tag">Humedad relativa</span><b data-k="hum">78<small>%</small></b><span class="barra2"><i data-w="78" style="width:78%"></i></span></div>
+                <div data-k="co2"><span class="tag">Concentración CO2</span><b data-k="co2">412<small>ppm</small></b><span class="barra2"><i data-w="41" style="width:41%"></i></span></div>
+                <div data-k="lux"><span class="tag">Luz solar</span><b data-k="lux">38.200<small>lux</small></b><span class="barra2"><i data-w="38" style="width:38%"></i></span></div>
+                <div data-k="suelo"><span class="tag">Humedad del suelo</span><b data-k="suelo">38<small>%</small></b><span class="barra2"><i data-w="38" style="width:38%"></i></span></div>
+                <div data-k="uv"><span class="tag">Índice UV</span><b data-k="uv">7<small></small></b><span class="barra2"><i data-w="64" style="width:64%"></i></span></div>
+              </div>
             </div>
           </div>
 
           <div class="dos ag-dos">
             <div class="caja">
               <div class="ct"><h3>Robots Agrícolas</h3><span class="tag">Haz clic en una fila para ver sus sensores</span></div>
-              <div class="ag-tabla"><table class="robots"><thead><tr><th>Nombre</th><th>Estado</th><th>Total lecturas</th></tr></thead><tbody id="rbs"></tbody></table></div>
+              <div class="ag-tabla"><table class="robots"><thead><tr><th>Nombre</th><th>Estado</th><th>Batería</th><th>Lecturas</th></tr></thead><tbody id="rbs">
+                <tr class="f sel" data-i="0"><td class="nm"><b>AS01 · Cafetal</b><span>a3f2-91c4-0d7e</span></td><td><span class="est">activo</span></td><td><span class="ag-bat"><i style="width:86%"></i></span>86 %</td><td>9.214</td></tr>
+                <tr class="f" data-i="1"><td class="nm"><b>AS02 · Tarrazú</b><span>7be0-55a1-c2f9</span></td><td><span class="est">activo</span></td><td><span class="ag-bat"><i style="width:72%"></i></span>72 %</td><td>6.871</td></tr>
+                <tr class="f" data-i="2"><td class="nm"><b>AS03 · Zarcero</b><span>e41d-08bb-3a62</span></td><td><span class="est man">mantenimiento</span></td><td><span class="ag-bat baja"><i style="width:18%"></i></span>18 %</td><td>2.347</td></tr>
+              </tbody></table></div>
             </div>
             <div class="caja">
               <div class="ct"><h3>Ubicación</h3><span class="tag">3 robots vinculados</span></div>
-              <div class="mapa"><svg id="mapa" viewBox="0 0 300 210">
-                <path d="M220.1 180.0 L190.3 167.8 L179.2 156.3 L185.5 146.8 L183.5 134.7 L168.3 121.6 L146.7 110.8 L127.9 103.8 L124.3 87.8 L109.9 78.0 L113.4 93.9 L102.5 107.0 L90.0 91.8 L72.3 86.4 L64.9 75.3 L65.2 58.6 L72.4 41.4 L56.9 33.6 L69.5 23.1 L77.8 16.0 L113.9 30.5 L126.5 23.4 L143.9 27.9 L152.9 39.2 L169.1 42.9 L182.2 31.3 L196.1 61.0 L217.3 83.1 L243.1 106.5 L221.9 111.4 L222.2 133.4 L233.6 141.6 L225.4 148.1 L227.5 158.0 L222.9 169.1 L220.1 180.0Z" fill="#e3ddcc" stroke="rgb(23 32 15/.25)" stroke-width="1" stroke-linejoin="round"/>
-                <text x="18" y="200" font-family="Inter Tight,system-ui,sans-serif" font-size="8" letter-spacing="1.2" fill="rgb(23 32 15/.45)">COSTA RICA · UBICACIÓN DE TUS ROBOTS</text>
-                <g id="pts"></g>
+              <div class="mapa"><svg id="mapa" viewBox="44 8 214 186">
+                <defs><linearGradient id="agGM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f7f2b" stop-opacity=".16"/><stop offset="1" stop-color="#5b7f95" stop-opacity=".16"/></linearGradient></defs>
+                <path class="cr" d="M220.1 180.0 L190.3 167.8 L179.2 156.3 L185.5 146.8 L183.5 134.7 L168.3 121.6 L146.7 110.8 L127.9 103.8 L124.3 87.8 L109.9 78.0 L113.4 93.9 L102.5 107.0 L90.0 91.8 L72.3 86.4 L64.9 75.3 L65.2 58.6 L72.4 41.4 L56.9 33.6 L69.5 23.1 L77.8 16.0 L113.9 30.5 L126.5 23.4 L143.9 27.9 L152.9 39.2 L169.1 42.9 L182.2 31.3 L196.1 61.0 L217.3 83.1 L243.1 106.5 L221.9 111.4 L222.2 133.4 L233.6 141.6 L225.4 148.1 L227.5 158.0 L222.9 169.1 L220.1 180.0Z" fill="url(#agGM)" stroke="#5f7f2b" stroke-opacity=".4" stroke-width="1" stroke-linejoin="round"/>
+                <g class="parc" aria-hidden="true"><ellipse cx="170" cy="96" rx="17" ry="11" fill="#d3ea6a" fill-opacity=".45"/><ellipse cx="146" cy="74" rx="12" ry="8" fill="#5b7f95" fill-opacity=".18"/><ellipse cx="160" cy="106" rx="10" ry="7" fill="#5f7f2b" fill-opacity=".2"/></g>
+                <text x="52" y="186" font-family="Inter Tight,system-ui,sans-serif" font-size="7.5" font-weight="600" letter-spacing="1" fill="rgb(23 32 15/.4)">COSTA RICA · TUS ROBOTS</text>
+                <g id="pts">
+                  <g class="pt vivo sel" data-i="0"><circle class="h" cx="172" cy="94" r="10" fill="#5f7f2b" fill-opacity=".16"/><circle class="o" cx="172" cy="94" r="5" fill="none" stroke="#5f7f2b"/><circle class="p" cx="172" cy="94" r="5.5" fill="#5f7f2b" stroke="#fff" stroke-width="1.6"/><text x="184" y="97" text-anchor="start" font-family="Inter Tight,system-ui,sans-serif" font-size="8" font-weight="650" fill="#17200f">AS01</text></g>
+                  <g class="pt vivo" data-i="1"><circle class="h" cx="162" cy="104" r="10" fill="#5f7f2b" fill-opacity=".16"/><circle class="o" cx="162" cy="104" r="5" fill="none" stroke="#5f7f2b"/><circle class="p" cx="162" cy="104" r="4.5" fill="#5f7f2b" stroke="#fff" stroke-width="1.6"/><text x="150" y="107" text-anchor="end" font-family="Inter Tight,system-ui,sans-serif" font-size="8" font-weight="650" fill="#17200f">AS02</text></g>
+                  <g class="pt" data-i="2"><circle class="h" cx="142" cy="73" r="10" fill="#5b7f95" fill-opacity=".16"/><circle class="o" cx="142" cy="73" r="5" fill="none" stroke="#5b7f95"/><circle class="p" cx="142" cy="73" r="4.5" fill="#5b7f95" stroke="#fff" stroke-width="1.6"/><text x="154" y="76" text-anchor="start" font-family="Inter Tight,system-ui,sans-serif" font-size="8" font-weight="650" fill="#17200f">AS03</text></g>
+                </g>
               </svg></div>
+              <div class="ag-ley-mapa"><span><i></i>Activo</span><span><i class="m"></i>Mantenimiento</span><span class="ag-zona"><i></i>Parcela de café</span></div>
             </div>
           </div>
         </div>
         <div class="vista" data-vista="clima">
           <div class="caja ag-ancho">
-            <div class="ct"><h3>Pronóstico</h3><span class="tag">Próximos 5 días</span></div>
+            <div class="ct"><h3>Pronóstico</h3><span class="tag">Próximos 5 días · Tarrazú</span></div>
             <div class="dias">
-              <div><span class="tag">Mié</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="9" cy="9" r="4"/><path d="M9 2v1.5M2 9h1.5M4 4l1 1"/><path d="M9 20h11a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A3 3 0 0 0 9 20z"/></svg><b>23°</b><small>14° · 40%</small></div>
-              <div><span class="tag">Jue</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 15h12a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 3M14 18l-1 3M19 18l-1 3"/></svg><b>21°</b><small>15° · 80%</small></div>
-              <div><span class="tag">Vie</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 15h12a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 3M14 18l-1 3M19 18l-1 3"/></svg><b>20°</b><small>14° · 75%</small></div>
-              <div><span class="tag">Sáb</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 19h12a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 19z"/></svg><b>22°</b><small>13° · 30%</small></div>
-              <div><span class="tag">Dom</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="13" cy="13" r="5"/><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5 5l2 2M19 19l2 2M5 21l2-2M19 7l2-2"/></svg><b>25°</b><small>13° · 10%</small></div>
+              <div class="hoy"><span class="tag">Hoy</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4"/><path d="M9 2v1.5M2 9h1.5M4 4l1 1"/><path d="M9 20h11a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A3 3 0 0 0 9 20z"/></svg><b>23°</b><small>14° mín</small><span class="ll"><i style="width:40%"></i></span><small class="pp">40 %</small></div>
+              <div class="lluvia"><span class="tag">Jue</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h12a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 3M14 18l-1 3M19 18l-1 3"/></svg><b>21°</b><small>15° mín</small><span class="ll"><i style="width:80%"></i></span><small class="pp">80 %</small></div>
+              <div class="lluvia"><span class="tag">Vie</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h12a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 3M14 18l-1 3M19 18l-1 3"/></svg><b>20°</b><small>14° mín</small><span class="ll"><i style="width:75%"></i></span><small class="pp">75 %</small></div>
+              <div><span class="tag">Sáb</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h12a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 19z"/></svg><b>22°</b><small>13° mín</small><span class="ll"><i style="width:30%"></i></span><small class="pp">30 %</small></div>
+              <div class="sol"><span class="tag">Dom</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="5"/><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5 5l2 2M19 19l2 2M5 21l2-2M19 7l2-2"/></svg><b>25°</b><small>13° mín</small><span class="ll"><i style="width:10%"></i></span><small class="pp">10 %</small></div>
             </div>
           </div>
           <div class="tres">
@@ -1114,13 +1309,13 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
               <input type="range" id="simR" min="0" max="80" value="30" aria-label="Milímetros de lluvia">
               <div class="vaso"><i id="simB"></i><span id="simP">61%</span></div>
               <p id="simT">El suelo pasaría de 38 % a 61 % de humedad. No haría falta regar hasta el sábado.</p></div>
-            <div class="caja ag-reco"><div class="ct"><h3>Recomendación</h3><span class="tag">Esta semana</span></div><p class="ag-nota">Jueves y viernes con lluvia fuerte: revisá los drenajes y posponé la fertilización.</p></div>
+            <div class="caja ag-reco"><div class="ct"><h3>Recomendación</h3><span class="tag">Esta semana</span></div><p class="ag-nota">Jueves y viernes con lluvia fuerte: revisá los drenajes y posponé la fertilización.</p><p class="ag-reco-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>Buen momento para sembrar el domingo</p></div>
           </div>
         </div>
 
         <div class="vista" data-vista="ia">
-          <div class="caja">
-            <div class="ct"><h3>Asistente agrícola</h3><span class="tag">Con los datos de tus robots</span></div>
+          <div class="caja ag-ia">
+            <div class="ct"><div class="ag-ia-t"><i class="ag-ia-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg></i><div><h3>Asistente agrícola</h3><span class="tag">Con los datos de tus robots</span></div></div><span class="tag vivo2"><i></i>Conectado a 3 robots</span></div>
             <div class="chat">
               <p class="yo2">¿Qué me conviene sembrar en la parcela 2 este mes?</p>
               <p class="ia">Con el suelo a 38 % de humedad, 21 °C de promedio y la lluvia que viene, te sugiero <em>frijol o culantro</em>. El AS02 marca buena luz por la mañana, así que conviene sembrar en las filas del lado este.</p>
@@ -1128,7 +1323,7 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
               <p class="ia">Estimo un pH cercano a 5,8, algo ácido. Una enmienda de cal antes de sembrar ayudaría al frijol.</p>
               <div id="chatMas"></div>
               <div class="sug" id="sug"><button>¿Cuándo riego?</button><button>¿Hay riesgo de hongos?</button><button>¿Vendo el chile ahora?</button></div>
-              <form class="escr" id="chatF"><input id="chatI" placeholder="Preguntale algo a tu campo…" autocomplete="off" aria-label="Pregunta al asistente"><button aria-label="Enviar">→</button></form>
+              <form class="escr" id="chatF"><input id="chatI" placeholder="Preguntale algo a tu campo…" autocomplete="off" aria-label="Pregunta al asistente"><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
             </div>
           </div>
         </div>
@@ -1147,8 +1342,8 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
             </div>
             <div class="caja">
               <div class="ct"><h3>Historial · 30 días</h3><span class="tag" id="prNom">Chile dulce</span></div>
-              <div class="grafica"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><g stroke="rgb(23 32 15/.08)"><path d="M0 40H600M0 95H600M0 150H600"/></g><path id="prA" fill="rgb(95 127 43/.08)"/><path id="prL" fill="none" stroke="#5f7f2b" stroke-width="2"/></svg></div>
-              <p id="prT" class="ag-nota"></p>
+              <div class="grafica"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><defs><linearGradient id="agGP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f7f2b" stop-opacity=".24"/><stop offset="1" stop-color="#5f7f2b" stop-opacity="0"/></linearGradient><linearGradient id="agGP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7f95" stop-opacity=".24"/><stop offset="1" stop-color="#5b7f95" stop-opacity="0"/></linearGradient></defs><g stroke="rgb(23 32 15/.07)" stroke-dasharray="3 5"><path d="M0 18H600M0 95H600M0 172H600"/></g><path id="prA" fill="url(#agGP)" d="M0.0 151.6 C3.4 149.7 13.8 142.4 20.7 140.4 C27.6 138.4 34.5 138.4 41.4 139.5 C48.3 140.6 55.2 146.5 62.1 147.0 C69.0 147.5 75.9 144.6 82.8 142.3 C89.7 140.0 96.6 138.3 103.4 133.1 C110.3 127.9 117.2 117.5 124.1 111.1 C131.0 104.8 137.9 95.3 144.8 94.8 C151.7 94.3 158.6 105.7 165.5 108.1 C172.4 110.5 179.3 112.5 186.2 109.0 C193.1 105.5 200.0 89.1 206.9 86.9 C213.8 84.6 220.7 97.8 227.6 95.4 C234.5 93.1 241.4 76.3 248.3 72.7 C255.2 69.2 262.1 74.0 269.0 74.4 C275.9 74.7 282.8 72.7 289.7 74.9 C296.6 77.2 303.4 86.2 310.3 87.8 C317.2 89.5 324.1 83.2 331.0 84.9 C337.9 86.6 344.8 94.4 351.7 98.0 C358.6 101.7 365.5 107.3 372.4 106.8 C379.3 106.3 386.2 98.9 393.1 94.9 C400.0 91.0 406.9 87.0 413.8 83.2 C420.7 79.4 427.6 74.2 434.5 72.1 C441.4 70.0 448.3 72.4 455.2 70.6 C462.1 68.9 469.0 66.8 475.9 61.4 C482.8 56.0 489.7 40.4 496.6 38.4 C503.4 36.5 510.3 47.3 517.2 49.8 C524.1 52.3 531.0 53.2 537.9 53.4 C544.8 53.5 551.7 49.4 558.6 50.5 C565.5 51.6 572.4 56.7 579.3 59.9 C586.2 63.1 596.6 68.0 600.0 69.6 L600 190 L0 190 Z"/><path id="prL" fill="none" stroke="#5f7f2b" stroke-width="2.5" d="M0.0 151.6 C3.4 149.7 13.8 142.4 20.7 140.4 C27.6 138.4 34.5 138.4 41.4 139.5 C48.3 140.6 55.2 146.5 62.1 147.0 C69.0 147.5 75.9 144.6 82.8 142.3 C89.7 140.0 96.6 138.3 103.4 133.1 C110.3 127.9 117.2 117.5 124.1 111.1 C131.0 104.8 137.9 95.3 144.8 94.8 C151.7 94.3 158.6 105.7 165.5 108.1 C172.4 110.5 179.3 112.5 186.2 109.0 C193.1 105.5 200.0 89.1 206.9 86.9 C213.8 84.6 220.7 97.8 227.6 95.4 C234.5 93.1 241.4 76.3 248.3 72.7 C255.2 69.2 262.1 74.0 269.0 74.4 C275.9 74.7 282.8 72.7 289.7 74.9 C296.6 77.2 303.4 86.2 310.3 87.8 C317.2 89.5 324.1 83.2 331.0 84.9 C337.9 86.6 344.8 94.4 351.7 98.0 C358.6 101.7 365.5 107.3 372.4 106.8 C379.3 106.3 386.2 98.9 393.1 94.9 C400.0 91.0 406.9 87.0 413.8 83.2 C420.7 79.4 427.6 74.2 434.5 72.1 C441.4 70.0 448.3 72.4 455.2 70.6 C462.1 68.9 469.0 66.8 475.9 61.4 C482.8 56.0 489.7 40.4 496.6 38.4 C503.4 36.5 510.3 47.3 517.2 49.8 C524.1 52.3 531.0 53.2 537.9 53.4 C544.8 53.5 551.7 49.4 558.6 50.5 C565.5 51.6 572.4 56.7 579.3 59.9 C586.2 63.1 596.6 68.0 600.0 69.6"/></svg></div>
+              <p id="prT" class="ag-nota">Subió 8 % en la semana. Buen momento para vender lo cosechado.</p>
             </div>
           </div>
         </div>
@@ -1158,11 +1353,11 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
             <div class="ct"><h3>Noticias del agro</h3><span class="tag">Costa Rica</span></div>
             <div class="sug" id="nf"><button class="on" data-c="todas">Todas</button><button data-c="Clima">Clima</button><button data-c="Café">Café</button><button data-c="Tecnología">Tecnología</button><button data-c="Mercado">Mercado</button></div>
             <ul class="noticias" id="nl">
-              <li><span class="tag">Clima · hace 2 h</span><b>Se esperan lluvias fuertes en el Valle Central a partir del jueves</b></li>
-              <li><span class="tag">Café · ayer</span><b>Productores de Cartago adelantan la cosecha por el buen grano de esta temporada</b></li>
-              <li><span class="tag">Tecnología · 3 días</span><b>Sensores de suelo ayudan a fincas pequeñas a ahorrar agua de riego</b></li>
-              <li><span class="tag">Mercado · 4 días</span><b>El precio del chile dulce sube en CENADA por la baja oferta de diciembre</b></li>
-              <li><span class="tag">Clima · 5 días</span><b>El IMN prevé un inicio de verano más seco en el Pacífico Norte</b></li>
+              <li data-c="Clima"><span class="tag">Clima · hace 2 h</span><b>Se esperan lluvias fuertes en el Valle Central a partir del jueves</b></li>
+              <li data-c="Café"><span class="tag">Café · ayer</span><b>Productores de Cartago adelantan la cosecha por el buen grano de esta temporada</b></li>
+              <li data-c="Tecnología"><span class="tag">Tecnología · 3 días</span><b>Sensores de suelo ayudan a fincas pequeñas a ahorrar agua de riego</b></li>
+              <li data-c="Mercado"><span class="tag">Mercado · 4 días</span><b>El precio del chile dulce sube en CENADA por la baja oferta de diciembre</b></li>
+              <li data-c="Clima"><span class="tag">Clima · 5 días</span><b>El IMN prevé un inicio de verano más seco en el Pacífico Norte</b></li>
             </ul>
           </div>
         </div>

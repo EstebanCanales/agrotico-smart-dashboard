@@ -1,16 +1,21 @@
-// Vista "inicio": parte del día, cifras, gráfica de 24 h, alertas (resolver y reabrir), mapa y clima de hoy.
+// Vista "inicio": la finca hoy (foto, parte del día, lecturas en vivo y clima), cifras con mini gráficas,
+// gráfica de 24 h, medidores de suelo y batería, mapa con parcelas y alertas (resolver y reabrir).
 (function(){
   const AG = window.AG;
   const CIELO = { sol: "Soleado", nublado: "Nublado", lluvia: "Lluvioso", mixto: "Sol y nubes" };
   const SENS_GRAF = ["temp", "hum", "suelo", "co2"];
   // Sensores que deciden si un robot está "en rango" en el parte del día
   const CLAVE = ["temp", "hum", "suelo", "co2"];
+  // Lecturas que se muestran sobre la foto
+  const HERO = ["temp", "hum", "suelo", "co2"];
   let sensorElegido = "temp";
   let robotElegido = null;
 
-  // Colores tomados de las variables del shell (con respaldo por si no se pueden leer)
+  // Colores de la paleta (con respaldo por si no se pueden leer las variables)
   function color(n, def){ try { return getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim() || def; } catch (e){ return def; } }
-  function paleta(){ return [color("helecho", "#5f7f2b"), color("cielo", "#5b7f95"), color("teja", "#b5512d"), color("musgo", "#24391a")]; }
+  function paleta(){ return [color("helecho", "#5f7f2b"), color("cielo", "#5b7f95"), color("musgo", "#24391a")]; }
+  const COL = function(){ return { helecho: color("helecho", "#5f7f2b"), cielo: color("cielo", "#5b7f95"), teja: color("teja", "#b5512d"), musgo: color("musgo", "#24391a") }; };
+  const reducido = function(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); };
 
   // Mueve un poco los valores "ahora" de un robot activo (compartido con la vista de robots)
   AG.moverAhora = AG.moverAhora || function(r){
@@ -36,7 +41,7 @@
   function saludo(){ const h = ahoraCR().h; return h < 12 ? "Buenos días" : h < 18 ? "Buenas tardes" : "Buenas noches"; }
   function animarNum(el, desde, hasta, dec, dur){
     if (!el) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = AG.fmt(hasta, dec); return; }
+    if (reducido()){ el.textContent = AG.fmt(hasta, dec); return; }
     dur = dur || 700; const t0 = performance.now();
     (function paso(t){ let k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = AG.fmt(desde + (hasta - desde) * k, dec); if (k < 1) requestAnimationFrame(paso); })(t0);
   }
@@ -49,6 +54,21 @@
   const plural = function(n, uno, varios){ return n === 1 ? uno : varios; };
   function tempProm(){ const a = activos(); return a.length ? a.reduce(function(s, r){ return s + r.ahora.temp; }, 0) / a.length : 0; }
   function lecturasHoy(){ const t = ahoraCR(); return Math.floor((t.h * 60 + t.m) / 5) * activos().length; }
+  // Robot principal de la finca: el primero activo en la ubicación del usuario, o el primero activo
+  function principal(){
+    const a = activos(), u = (AG.usuario.ubicacion || "").split(",")[0];
+    return a.filter(function(r){ return r.lugar.indexOf(u) === 0; })[0] || a[0] || AG.robots[0] || null;
+  }
+
+  // Iconos pequeños de las cifras
+  const ICO = {
+    robots: AG.icono("robots"),
+    lecturas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',
+    temp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 11v6"/></svg>',
+    alerta: AG.icono("alerta"),
+    gota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>',
+    viento: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></svg>'
+  };
 
   // ---------- Parte del día: una frase con el estado de la finca ----------
   function parte(){
@@ -90,37 +110,49 @@
     render: function(el){
       const sensT = AG.sensor("temp");
       const timers = [];
+      const rp = principal();
       el.innerHTML = '<div class="v-inicio">' +
-        '<section class="v-inicio-parte" aria-labelledby="vi-parte-t" style="--i:0">' +
-          '<p class="tag">Parte del día · <span class="v-inicio-partehora"></span></p>' +
-          '<h2 id="vi-parte-t" class="serif v-inicio-frase" aria-live="polite"></h2>' +
-          '<div class="v-inicio-pasos"></div>' +
+        heroHtml(rp) +
+        '<section class="v-inicio-kpis" aria-label="La finca en cifras" style="--i:1">' +
+          '<a class="v-inicio-kpi" href="#/robots"><span class="v-inicio-kcab"><span class="v-inicio-kico">' + ICO.robots + '</span><span class="tag">Robots activos</span></span>' +
+            '<b class="v-inicio-knum"><span data-k="activos">0</span><small>de ' + AG.robots.length + "</small></b>" +
+            '<span class="v-inicio-flota" data-k="flota"></span><span class="v-inicio-knota" data-k="activosNota"></span></a>' +
+          '<a class="v-inicio-kpi" href="#/robots/' + AG.h(rp ? rp.id : "") + '"><span class="v-inicio-kcab"><span class="v-inicio-kico">' + ICO.lecturas + '</span><span class="tag">Lecturas de hoy</span></span>' +
+            '<b class="v-inicio-knum"><span data-k="lecturas">0</span></b>' +
+            '<span class="v-inicio-kbarras" data-k="barras" aria-hidden="true"></span><span class="v-inicio-knota">Una cada 5 min por robot activo</span></a>' +
+          '<a class="v-inicio-kpi" href="#/clima"><span class="v-inicio-kcab"><span class="v-inicio-kico">' + ICO.temp + '</span><span class="tag">Temperatura promedio</span></span>' +
+            '<b class="v-inicio-knum"><span data-k="temp">0</span><small>°C</small></b>' +
+            '<span class="v-inicio-kchispa" data-k="tchispa" aria-hidden="true"></span><span class="v-inicio-knota" data-k="tempNota"></span></a>' +
+          '<button type="button" class="v-inicio-kpi v-inicio-kal" data-cajon aria-label="Ver los avisos"><span class="v-inicio-kcab"><span class="v-inicio-kico">' + ICO.alerta + '</span><span class="tag">Alertas abiertas</span></span>' +
+            '<b class="v-inicio-knum"><span data-k="alertas">0</span></b>' +
+            '<span class="v-inicio-kmix" data-k="mix" aria-hidden="true"></span><span class="v-inicio-knota" data-k="alertasNota"></span></button>' +
         "</section>" +
-        '<section class="caja v-inicio-tira" aria-label="La finca en cifras" style="--i:1">' +
-          '<div class="kpi"><span class="tag">Robots activos</span><b><span data-k="activos">0</span><small>de ' + AG.robots.length + '</small></b><p class="nota" data-k="activosNota"></p></div>' +
-          '<div class="kpi"><span class="tag">Lecturas de hoy</span><b><span data-k="lecturas">0</span></b><p class="nota">Una cada 5 min por robot activo</p></div>' +
-          '<div class="kpi"><span class="tag">Temperatura promedio</span><b><span data-k="temp">0</span><small>°C</small></b><p class="nota" data-k="tempNota"></p></div>' +
-          '<div class="kpi"><span class="tag">Alertas abiertas</span><b><span data-k="alertas">0</span></b><p class="nota" data-k="alertasNota"></p></div>' +
-        "</section>" +
-        '<div class="grid g21" style="--i:2">' +
+        '<div class="v-inicio-fila" style="--i:2">' +
           '<section class="caja v-inicio-graf" aria-labelledby="vi-graf-t">' +
-            '<div class="ct v-inicio-grafcab"><div><h2 id="vi-graf-t">Últimas 24 horas</h2><p class="tag v-inicio-grafsub"></p></div>' +
-            '<div class="chips" role="group" aria-label="Sensor de la gráfica">' + SENS_GRAF.map(function(k){ const s = AG.sensor(k);
-              return '<button type="button" class="chip" data-k="' + k + '" aria-pressed="false">' + AG.h(k === "suelo" ? "Suelo" : s.corto) + "</button>"; }).join("") + "</div></div>" +
+            '<div class="ct v-inicio-grafcab"><div><h2 id="vi-graf-t">Últimas 24 horas</h2><p class="v-inicio-grafsub"></p></div>' +
+            '<div class="v-inicio-seg" role="group" aria-label="Sensor de la gráfica">' + SENS_GRAF.map(function(k){ const s = AG.sensor(k);
+              return '<button type="button" class="v-inicio-segb" data-k="' + k + '" aria-pressed="false">' + AG.h(k === "suelo" ? "Suelo" : s.corto) + "</button>"; }).join("") + "</div></div>" +
             '<div class="v-inicio-ahora"></div><div class="v-inicio-lienzo"></div>' +
+          "</section>" +
+          '<section class="caja v-inicio-med" aria-labelledby="vi-med-t">' +
+            '<div class="ct"><h2 id="vi-med-t">Suelo y energía</h2><a class="v-inicio-link" href="#/robots">Robots <span aria-hidden="true">→</span></a></div>' +
+            '<p class="v-inicio-medsub">Humedad del suelo · óptimo 40–70 %</p>' +
+            '<div class="v-inicio-anillos" data-k="anillos"></div>' +
+            '<p class="v-inicio-medsub v-inicio-medsub2">Batería</p>' +
+            '<ul class="v-inicio-bats" data-k="bats"></ul>' +
+            '<a class="v-inicio-agua" href="#/clima"><span class="v-inicio-aguacab"><span>Lluvia prevista · 7 días</span><b data-k="aguaTot"></b></span><span class="v-inicio-aguabar" data-k="agua" aria-hidden="true"></span></a>' +
+          "</section>" +
+        "</div>" +
+        '<div class="v-inicio-fila" style="--i:3">' +
+          '<section class="caja v-inicio-mapa" aria-labelledby="vi-mapa-t">' +
+            '<div class="ct"><div><h2 id="vi-mapa-t">Tus robots en el mapa</h2><p class="v-inicio-grafsub">Parcelas monitoreadas · tocá un punto</p></div><div class="v-inicio-seg v-inicio-mapachips" role="group" aria-label="Elegir robot"></div></div>' +
+            '<div class="v-inicio-mapawrap"><div class="v-inicio-lienzomapa"><span class="v-inicio-leyenda"><span><i class="t-activo"></i>Activo</span><span><i class="t-mant"></i>Mantenimiento</span></span></div><div class="v-inicio-ficha" aria-live="polite"></div></div>' +
           "</section>" +
           '<section class="caja v-inicio-alertas" aria-labelledby="vi-al-t">' +
             '<div class="ct"><h2 id="vi-al-t">Alertas</h2><span class="v-inicio-cont" data-k="alertasCab"></span></div>' +
             '<ul class="v-inicio-lista"></ul>' +
             '<details class="v-inicio-res" hidden><summary><span>Resueltas hoy</span> <span class="v-inicio-resn"></span></summary><ul class="v-inicio-reslista"></ul></details>' +
           "</section>" +
-        "</div>" +
-        '<div class="grid g21" style="--i:3">' +
-          '<section class="caja v-inicio-mapa" aria-labelledby="vi-mapa-t">' +
-            '<div class="ct"><h2 id="vi-mapa-t">Tus robots en el mapa</h2><span class="tag">Tocá un punto</span></div>' +
-            '<div class="v-inicio-mapawrap"><div class="v-inicio-lienzomapa"></div><div><div class="chips v-inicio-mapachips" role="group" aria-label="Elegir robot"></div><div class="v-inicio-ficha" aria-live="polite"></div></div></div>' +
-          "</section>" +
-          climaHtml() +
         "</div>" +
       "</div>";
 
@@ -129,13 +161,13 @@
       const vals = { activos: activos().length, lecturas: lecturasHoy(), temp: tempProm(), alertas: abiertas().length };
       const avisar = function(){ if (AG.actualizarAvisos) AG.actualizarAvisos(); };
 
-      // ---------- Parte del día ----------
+      // ---------- Parte del día (sobre la foto) ----------
       let fraseActual = "";
       function pintarParte(){
         const p = parte();
         $(".v-inicio-partehora").textContent = AG.hora(new Date());
-        const sec = $(".v-inicio-parte");
-        sec.className = "v-inicio-parte t-" + p.tono;
+        const sec = $(".v-inicio-hero");
+        sec.classList.remove("t-ok", "t-atento", "t-alerta"); sec.classList.add("t-" + p.tono);
         if (p.html === fraseActual) return;
         fraseActual = p.html;
         $(".v-inicio-frase").innerHTML = p.html;
@@ -145,6 +177,20 @@
       }
       pintarParte();
 
+      // Lecturas en vivo sobre la foto
+      function pintarHeroLect(flash){
+        if (!rp) return;
+        HERO.forEach(function(k){
+          const s = AG.sensor(k), v = rp.ahora[k], n = el.querySelector('.v-inicio-lect[data-s="' + k + '"]'); if (!n) return;
+          const ok = enRango(s, v);
+          n.classList.toggle("fuera", !ok);
+          n.querySelector("b span").textContent = AG.fmt(v, s.dec);
+          n.querySelector(".v-inicio-lest").textContent = ok ? "En rango" : (v < s.optimo[0] ? "Bajo" : "Alto");
+          if (flash){ n.classList.remove("flash"); n.offsetWidth; n.classList.add("flash"); }
+        });
+      }
+      pintarHeroLect(false);
+
       // ---------- Cifras ----------
       AG.contar(K("activos"), vals.activos, 0);
       AG.contar(K("lecturas"), vals.lecturas, 0);
@@ -153,20 +199,59 @@
       const otros = AG.robots.length - vals.activos;
       const mant = AG.robots.filter(function(r){ return r.estado === "mantenimiento"; }).length;
       K("activosNota").textContent = otros ? (mant ? mant + " en mantenimiento" : "") + (otros - mant ? (mant ? " · " : "") + (otros - mant) + " inactivo" + (otros - mant > 1 ? "s" : "") : "") : "Todos en línea";
+      K("flota").innerHTML = AG.robots.map(function(r){ return '<span class="v-inicio-fr t-' + r.estado + '" title="' + AG.h(r.id + " · " + r.estado) + '"><i></i>' + AG.h(r.id) + "</span>"; }).join("");
+      // Lecturas por hora (últimas 12 h): barras pequeñas
+      (function(){
+        const R = AG.rnd(4242), n = activos().length || 1, h = ahoraCR().h, barras = [];
+        for (let i = 11; i >= 0; i--){ const hr = (h - i + 24) % 24, falta = R() > .82 ? 1 + Math.floor(R() * 3) : 0; barras.push({ h: hr, v: Math.max(0, 12 * n - falta) }); }
+        const mx = 12 * n;
+        K("barras").innerHTML = barras.map(function(b, i){ return '<i style="height:' + Math.max(12, b.v / mx * 100).toFixed(0) + '%"' + (i === barras.length - 1 ? ' class="ult"' : "") + ' title="' + b.h + ':00 · ' + b.v + ' lecturas"></i>'; }).join("");
+      })();
+      // Temperatura promedio de 24 h
+      (function(){
+        const a = activos(); if (!a.length){ K("tchispa").innerHTML = ""; return; }
+        const series = a.map(function(r){ return AG.serie(r.id, "temp", 24, 60); });
+        const prom = series[0].map(function(p, i){ return { v: series.reduce(function(s, x){ return s + x[i].v; }, 0) / series.length }; });
+        K("tchispa").innerHTML = AG.chispa(prom, COL().helecho, 200, 44, true);
+      })();
       function notaTemp(){
         const n = K("tempNota"), t = vals.temp, ok = enRango(sensT, t);
-        n.className = "nota " + (ok ? "sube" : "baja");
+        n.className = "v-inicio-knota " + (ok ? "sube" : "baja");
         n.textContent = (ok ? "Dentro" : "Fuera") + " del óptimo (" + sensT.optimo[0] + "–" + sensT.optimo[1] + " °C)";
       }
       notaTemp();
       function notaAlertas(){
         const a = abiertas(), urg = a.filter(function(x){ return x.nivel === "alerta"; }).length, inf = a.length - urg;
         K("alertasNota").textContent = a.length ? urg + " urgente" + (urg === 1 ? "" : "s") + " · " + inf + " aviso" + (inf === 1 ? "" : "s") : "Todo en orden";
-        K("alertasNota").className = "nota " + (urg ? "baja" : "sube");
         K("alertasCab").textContent = a.length ? a.length + " abierta" + (a.length === 1 ? "" : "s") : "";
-        $(".v-inicio-tira").classList.toggle("urg", urg > 0);
+        K("mix").innerHTML = a.length ? '<i class="u" style="flex:' + urg + '"></i><i class="a" style="flex:' + inf + '"></i>' : '<i class="ok" style="flex:1"></i>';
+        $(".v-inicio-kal").classList.toggle("urg", urg > 0);
       }
       notaAlertas();
+
+      // ---------- Medidores: humedad del suelo y batería ----------
+      const sSuelo = AG.sensor("suelo");
+      function pintarMedidores(){
+        const c = COL();
+        K("anillos").innerHTML = AG.robots.filter(function(r){ return r.lecturas; }).map(function(r){
+          const v = r.ahora.suelo, ok = enRango(sSuelo, v), act = r.estado === "activo";
+          const col = !act ? c.cielo : ok ? c.helecho : c.teja;
+          return '<a class="v-inicio-anillo' + (act ? "" : " pausa") + '" href="#/robots/' + AG.h(r.id) + '" aria-label="' + AG.h(r.id) + ": suelo " + AG.fmt(v) + ' %">' +
+            AG.medidor(v, { min: 0, max: 100, color: col, unidad: "%", rango: sSuelo.optimo }) +
+            '<span class="v-inicio-anid"><b>' + AG.h(r.id) + "</b>" + (act ? (ok ? "En rango" : v < sSuelo.optimo[0] ? "Seco" : "Húmedo") : "Última lectura") + "</span></a>";
+        }).join("");
+        K("bats").innerHTML = AG.robots.map(function(r){
+          const bajo = r.bateria < 20;
+          return '<li><span class="v-inicio-batid">' + AG.h(r.id) + '</span><span class="v-inicio-batbar' + (bajo ? " baja" : "") + '"><i style="width:' + r.bateria + '%"></i></span><b class="' + (bajo ? "baja" : "") + '">' + r.bateria + " %</b></li>";
+        }).join("");
+      }
+      pintarMedidores();
+      // Lluvia prevista de la semana (barras en azul cielo)
+      (function(){
+        const p = AG.pronostico, mx = Math.max.apply(0, p.map(function(d){ return d.mm; })) || 1, tot = p.reduce(function(x, d){ return x + d.mm; }, 0);
+        K("aguaTot").textContent = AG.fmt(tot) + " mm";
+        K("agua").innerHTML = p.map(function(d, i){ return '<span class="' + (d.mm >= 10 ? "fuerte" : "") + '"><i style="height:' + Math.max(4, d.mm / mx * 44).toFixed(0) + 'px"></i><small>' + (i ? AG.h(d.dia).charAt(0) : "H") + "</small></span>"; }).join("");
+      })();
 
       // ---------- Gráfica (con esqueleto breve al entrar) ----------
       let tGraf = null;
@@ -174,12 +259,12 @@
         const s = AG.sensor(sensorElegido), C = paleta();
         $(".v-inicio-ahora").innerHTML = activos().map(function(r, i){
           const ok = enRango(s, r.ahora[s.k]);
-          return '<span style="--c:' + C[i % C.length] + '"' + (ok ? "" : ' class="fuera"') + "><b>" + r.id + "</b> " + AG.fmt(r.ahora[s.k], s.dec) + " " + AG.h(s.unidad) + (ok ? "" : " · fuera del óptimo") + "</span>"; }).join("");
+          return '<span style="--c:' + C[i % C.length] + '"' + (ok ? "" : ' class="fuera"') + "><em>" + AG.h(corto(r)) + "</em><b>" + AG.fmt(r.ahora[s.k], s.dec) + "<small>" + AG.h(s.unidad) + "</small></b>" + (ok ? "" : '<small class="v-inicio-fueratxt">fuera del óptimo</small>') + "</span>"; }).join("");
       }
       function marcarChips(){
-        [].forEach.call(el.querySelectorAll(".v-inicio-graf .chip"), function(c){ const on = c.dataset.k === sensorElegido; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
+        [].forEach.call(el.querySelectorAll(".v-inicio-graf .v-inicio-segb"), function(c){ const on = c.dataset.k === sensorElegido; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
         const s = AG.sensor(sensorElegido);
-        $(".v-inicio-grafsub").textContent = s.nombre + " · una línea por robot activo";
+        $(".v-inicio-grafsub").textContent = s.nombre + " · óptimo " + AG.fmt(s.optimo[0]) + "–" + AG.fmt(s.optimo[1]) + " " + s.unidad;
       }
       function pintarGraf(){
         clearTimeout(tGraf); tGraf = null;
@@ -188,16 +273,16 @@
         const lienzo = $(".v-inicio-lienzo");
         if (!act.length){ lienzo.innerHTML = '<div class="v-inicio-vacio"><b>No hay robots transmitiendo</b><p>Cuando un robot vuelva a estar activo, su línea aparece aquí.</p><a class="btn peq" href="#/robots">Ver robots</a></div>'; $(".v-inicio-ahora").innerHTML = ""; return; }
         AG.lineas(lienzo, { series: act.map(function(r, i){
-          return { nombre: corto(r) + " (" + r.id + ")", color: C[i % C.length], datos: AG.serie(r.id, s.k, 24, 30), area: i === 0, unidad: s.unidad, dec: s.dec };
+          return { nombre: corto(r) + " (" + r.id + ")", color: C[i % C.length], datos: AG.serie(r.id, s.k, 24, 30), area: true, unidad: s.unidad, dec: s.dec };
         }), alto: 250, unidad: s.unidad, dec: s.dec, ejeX: "hora", leyenda: true });
         pintarAhora();
       }
-      el.querySelector(".v-inicio-graf .chips").addEventListener("click", function(e){
-        const b = e.target.closest(".chip"); if (!b || (b.dataset.k === sensorElegido && !tGraf)) return;
+      el.querySelector(".v-inicio-graf .v-inicio-seg").addEventListener("click", function(e){
+        const b = e.target.closest(".v-inicio-segb"); if (!b || (b.dataset.k === sensorElegido && !tGraf)) return;
         sensorElegido = b.dataset.k; pintarGraf();
       });
       marcarChips();
-      $(".v-inicio-ahora").innerHTML = '<span class="v-inicio-esq" style="width:120px;height:14px"></span><span class="v-inicio-esq" style="width:120px;height:14px"></span>';
+      $(".v-inicio-ahora").innerHTML = '<span class="v-inicio-esq" style="width:150px;height:38px"></span><span class="v-inicio-esq" style="width:150px;height:38px"></span>';
       $(".v-inicio-lienzo").innerHTML = '<div class="v-inicio-esq v-inicio-esqgraf" aria-hidden="true"></div><span class="v-inicio-sr">Cargando la gráfica</span>';
       tGraf = setTimeout(pintarGraf, 320);
 
@@ -205,11 +290,12 @@
       const lista = $(".v-inicio-lista"), resBox = $(".v-inicio-res");
       function itemAlerta(x){
         const urg = x.nivel === "alerta";
-        return '<li class="v-inicio-al' + (urg ? " urg" : "") + '" data-id="' + x.id + '"><div class="v-inicio-alin">' +
-          '<div class="v-inicio-alcab"><span class="est ' + (urg ? "alerta" : "activo") + '">' + (urg ? "Alerta" : "Aviso") + '</span><span class="tag">' + AG.h(x.hace) + "</span></div>" +
-          "<b>" + AG.h(x.titulo) + "</b><p>" + AG.h(x.texto) + "</p>" +
-          '<div class="v-inicio-alpie"><a class="v-inicio-alrob" href="#/robots/' + AG.h(x.robot) + '">Ver ' + AG.h(x.robot) + '</a><button type="button" class="btn peq" data-resolver="' + x.id + '">Marcar como resuelta</button></div>' +
-          "</div></li>";
+        return '<li class="v-inicio-al' + (urg ? " urg" : " inf") + '" data-id="' + x.id + '"><div class="v-inicio-alin">' +
+          '<span class="v-inicio-alico" aria-hidden="true">' + (urg ? ICO.alerta : AG.iconoCielo("lluvia")) + "</span>" +
+          '<div class="v-inicio-altxt"><div class="v-inicio-alcab"><b>' + AG.h(x.titulo) + '</b><span class="v-inicio-alhace">' + AG.h(x.hace) + "</span></div>" +
+          "<p>" + AG.h(x.texto) + "</p>" +
+          '<div class="v-inicio-alpie"><span class="est ' + (urg ? "alerta" : "info") + '">' + (urg ? "Alerta" : "Aviso") + '</span><a class="v-inicio-alrob" href="#/robots/' + AG.h(x.robot) + '">Ver ' + AG.h(x.robot) + '</a><button type="button" class="v-inicio-alok" data-resolver="' + x.id + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4L19 7"/></svg>Resolver</button></div>' +
+          "</div></div></li>";
       }
       function pintarAlertas(){
         const a = abiertas();
@@ -257,13 +343,15 @@
       const enMapa = AG.robots.filter(function(r){ return r.x != null && r.y != null; });
       const lienzoMapa = $(".v-inicio-lienzomapa"), ficha = $(".v-inicio-ficha"), chipsMapa = $(".v-inicio-mapachips");
       if (!robotElegido || !AG.robot(robotElegido) || AG.robot(robotElegido).x == null) robotElegido = enMapa.length ? enMapa[0].id : null;
-      AG.mapa(lienzoMapa, enMapa, { sel: robotElegido, onElegir: function(r){ elegir(r.id); } });
-      chipsMapa.innerHTML = enMapa.map(function(r){ return '<button type="button" class="chip" data-id="' + r.id + '" aria-pressed="false">' + r.id + "</button>"; }).join("");
-      chipsMapa.addEventListener("click", function(e){ const b = e.target.closest(".chip"); if (b) elegir(b.dataset.id); });
+      const capaMapa = document.createElement("div"); capaMapa.className = "v-inicio-capamapa"; lienzoMapa.insertBefore(capaMapa, lienzoMapa.firstChild);
+      AG.mapa(capaMapa, enMapa, { sel: robotElegido, vista: "92 46 116 76", onElegir: function(r){ elegir(r.id); } });
+      const svgMapa = capaMapa.querySelector("svg"); if (svgMapa) svgMapa.setAttribute("preserveAspectRatio", "xMidYMid slice");
+      chipsMapa.innerHTML = enMapa.map(function(r){ return '<button type="button" class="v-inicio-segb" data-id="' + r.id + '" aria-pressed="false">' + r.id + "</button>"; }).join("");
+      chipsMapa.addEventListener("click", function(e){ const b = e.target.closest(".v-inicio-segb"); if (b) elegir(b.dataset.id); });
       function elegir(id){
         robotElegido = id;
         [].forEach.call(lienzoMapa.querySelectorAll(".pt"), function(p){ p.classList.toggle("sel", p.dataset.id === id); });
-        [].forEach.call(chipsMapa.querySelectorAll(".chip"), function(c){ const on = c.dataset.id === id; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
+        [].forEach.call(chipsMapa.querySelectorAll(".v-inicio-segb"), function(c){ const on = c.dataset.id === id; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
         pintarFicha();
       }
       function pintarFicha(){
@@ -271,12 +359,13 @@
         if (!r){ ficha.innerHTML = '<p class="v-inicio-vacio">Todavía no hay robots con ubicación. Cuando vincules uno, aparece en el mapa.</p>'; return; }
         const bajo = r.bateria < 20;
         ficha.innerHTML = '<div class="v-inicio-fin">' +
-          '<div class="v-inicio-fcab"><span class="tag">' + r.id + '</span><span class="est ' + r.estado + '">' + AG.h(r.estado) + "</span></div>" +
-          '<h3 class="serif">' + AG.h(corto(r)) + "</h3>" +
-          '<p class="v-inicio-flug">' + AG.h(r.lugar) + (r.altitud ? " · " + AG.fmt(r.altitud) + " m" : "") + "</p>" +
-          '<dl class="v-inicio-fdl"><div><dt>Cultivo</dt><dd>' + AG.h(r.cultivo) + "</dd></div>" +
-          '<div><dt>Temperatura</dt><dd class="v-inicio-ftemp">' + AG.fmt(r.ahora.temp, 1) + " °C</dd></div>" +
-          '<div class="ancho"><dt>Batería</dt><dd><span' + (bajo ? ' class="baja"' : "") + ">" + r.bateria + ' %</span><span class="barra"><i style="width:' + r.bateria + "%" + (bajo ? ";background:var(--teja)" : "") + '"></i></span></dd></div></dl>' +
+          '<div class="v-inicio-fcab"><span class="tag">' + r.id + " · " + AG.h(r.cultivo) + '</span><span class="est ' + r.estado + '">' + AG.h(r.estado) + "</span></div>" +
+          '<h3>' + AG.h(corto(r)) + "</h3>" +
+          '<p class="v-inicio-flug">' + AG.h(r.lugar) + (r.altitud ? " · " + AG.fmt(r.altitud) + " m s. n. m." : "") + "</p>" +
+          '<dl class="v-inicio-fdl">' +
+            '<div><dt>Temperatura</dt><dd class="v-inicio-ftemp">' + AG.fmt(r.ahora.temp, 1) + " °C</dd></div>" +
+            '<div><dt>Suelo</dt><dd class="v-inicio-fsuelo' + (enRango(sSuelo, r.ahora.suelo) ? "" : " baja") + '">' + AG.fmt(r.ahora.suelo) + " %</dd></div>" +
+            '<div class="ancho"><dt>Batería <span' + (bajo ? ' class="baja"' : "") + ">" + r.bateria + ' %</span></dt><dd><span class="v-inicio-batbar' + (bajo ? " baja" : "") + '"><i style="width:' + r.bateria + '%"></i></span></dd></div></dl>' +
           '<button type="button" class="btn prim peq" data-ver="' + r.id + '">Ver robot <span aria-hidden="true">→</span></button></div>';
       }
       ficha.addEventListener("click", function(e){ const b = e.target.closest("[data-ver]"); if (b) AG.ir("robots/" + b.dataset.ver); });
@@ -292,9 +381,10 @@
         animarNum(K("temp"), vals.temp, t, 1); vals.temp = t; notaTemp();
         animarNum(K("lecturas"), vals.lecturas, l, 0); vals.lecturas = l;
         if (!tGraf) pintarAhora();
-        pintarParte();
-        const dd = ficha.querySelector(".v-inicio-ftemp"), r = AG.robot(robotElegido);
+        pintarParte(); pintarHeroLect(true); pintarMedidores();
+        const r = AG.robot(robotElegido), dd = ficha.querySelector(".v-inicio-ftemp"), ds = ficha.querySelector(".v-inicio-fsuelo");
         if (dd && r) dd.textContent = AG.fmt(r.ahora.temp, 1) + " °C";
+        if (ds && r) ds.textContent = AG.fmt(r.ahora.suelo) + " %";
         marcarHora();
         if (vivo){ vivo.classList.remove("late"); vivo.offsetWidth; vivo.classList.add("late"); }
         [].forEach.call(el.querySelectorAll(".v-inicio-ahora span"), function(s){ s.classList.remove("flash"); s.offsetWidth; s.classList.add("flash"); });
@@ -304,14 +394,26 @@
     }
   });
 
-  function climaHtml(){
-    const p = AG.pronostico[0], prox = AG.pronostico.slice(1, 4);
-    return '<a class="caja oscura v-inicio-clima" href="#/clima" aria-label="Clima de hoy: ' + AG.h(CIELO[p.cielo] || p.cielo) + ", máxima " + p.max + " grados. Ver pronóstico de 7 días\">" +
-      '<div class="v-inicio-ccab"><span class="tag">Clima de hoy · ' + AG.h(AG.usuario.ubicacion.split(",")[0]) + '</span><span class="v-inicio-cico">' + AG.iconoCielo(p.cielo) + "</span></div>" +
-      '<b class="v-inicio-ctemp serif">' + p.max + '°<small>/ ' + p.min + "°</small></b>" +
-      '<p class="v-inicio-ccielo">' + AG.h(CIELO[p.cielo] || p.cielo) + ", " + p.lluvia + " % de lluvia</p>" +
-      '<dl class="v-inicio-cdl"><div><dt>Lluvia</dt><dd>' + p.mm + " mm</dd></div><div><dt>Viento</dt><dd>" + p.viento + " km/h</dd></div><div><dt>Humedad</dt><dd>" + p.hum + " %</dd></div></dl>" +
-      '<div class="v-inicio-cprox">' + prox.map(function(d){ return '<div><span class="tag">' + AG.h(d.dia) + "</span>" + AG.iconoCielo(d.cielo) + "<b>" + d.max + "°</b><small>" + d.lluvia + " %</small></div>"; }).join("") + "</div>" +
-      '<span class="v-inicio-cmas">Ver pronóstico de 7 días <span aria-hidden="true">→</span></span></a>';
+  // ---------- La finca hoy: foto, parte del día, lecturas y clima ----------
+  function heroHtml(rp){
+    const p = AG.pronostico[0], prox = AG.pronostico.slice(1, 4), u = AG.usuario;
+    const lect = rp ? HERO.map(function(k){ const s = AG.sensor(k);
+      return '<div class="v-inicio-lect" data-s="' + k + '"><span class="v-inicio-lnom">' + AG.h(k === "suelo" ? "Suelo" : s.corto) + '</span><b><span>' + AG.fmt(rp.ahora[k], s.dec) + "</span><small>" + AG.h(s.unidad) + '</small></b><span class="v-inicio-lest"></span></div>'; }).join("") : "";
+    return '<section class="v-inicio-hero" aria-labelledby="vi-parte-t" style="--i:0">' +
+      '<div class="v-inicio-hcont">' +
+        '<p class="v-inicio-htag"><span class="v-inicio-hvivo"><i aria-hidden="true"></i>Hoy en Finca ' + AG.h(u.finca) + '</span><span class="v-inicio-hsep" aria-hidden="true"></span>Parte del día · <span class="v-inicio-partehora"></span></p>' +
+        '<h2 id="vi-parte-t" class="v-inicio-frase" aria-live="polite"></h2>' +
+        '<div class="v-inicio-pasos"></div>' +
+        (rp ? '<div class="v-inicio-lects" aria-label="Lecturas en vivo de ' + AG.h(rp.id) + '"><p class="v-inicio-lfuente">' + AG.h(rp.id) + " · " + AG.h(corto(rp)) + "</p><div class=\"v-inicio-lgrid\">" + lect + "</div></div>" : "") +
+      "</div>" +
+      '<a class="v-inicio-clima" href="#/clima" aria-label="Clima de hoy: ' + AG.h(CIELO[p.cielo] || p.cielo) + ", máxima " + p.max + ' grados. Ver pronóstico de 7 días">' +
+        '<span class="v-inicio-ccab"><span class="v-inicio-ctag">Clima · ' + AG.h(u.ubicacion.split(",")[0]) + '</span><span class="v-inicio-cico">' + AG.iconoCielo(p.cielo) + "</span></span>" +
+        '<b class="v-inicio-ctemp">' + p.max + "°<small>/ " + p.min + "°</small></b>" +
+        '<span class="v-inicio-ccielo">' + AG.h(CIELO[p.cielo] || p.cielo) + "</span>" +
+        '<span class="v-inicio-cdl"><span>' + ICO.gota + p.lluvia + " %</span><span>" + ICO.viento + p.viento + " km/h</span></span>" +
+        '<span class="v-inicio-cprox">' + prox.map(function(d){ return '<span class="' + (d.mm >= 10 ? "moja" : "") + '"><small>' + AG.h(d.dia) + "</small>" + AG.iconoCielo(d.cielo) + "<b>" + d.max + "°</b></span>"; }).join("") + "</span>" +
+        '<span class="v-inicio-cmas">Pronóstico de 7 días <span aria-hidden="true">→</span></span>' +
+      "</a>" +
+    "</section>";
   }
 })();

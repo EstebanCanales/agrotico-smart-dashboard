@@ -128,7 +128,7 @@
     var f = { temp: puntaje(r.ahora.temp, c.temp), hum: puntaje(r.ahora.hum, c.hum), suelo: puntaje(r.ahora.suelo, c.suelo), alt: puntaje(r.altitud, alt) };
     return { f: f, alt: alt, total: Math.round(f.temp * .3 + f.hum * .2 + f.suelo * .25 + f.alt * .25) };
   }
-  function tonoApt(p){ return p >= 85 ? "var(--helecho)" : p >= 60 ? "var(--cielo)" : "var(--teja)"; }
+  function tonoApt(p){ return p >= 85 ? "var(--helecho)" : p >= 60 ? "var(--cielo)" : "rgb(23 32 15/.4)"; }
   function textoApt(p){ return p >= 85 ? "Muy apto" : p >= 60 ? "Apto con manejo" : "Poco apto"; }
 
   function queHacer(d){
@@ -186,7 +186,10 @@
           '<section class="caja oscura vc-hoy" aria-label="Clima de hoy"></section>' +
           '<section class="caja vc-detalle" aria-live="polite"></section>' +
         '</div>' +
-        '<section class="vc-semana"><div class="ct"><h2>Próximos 7 días</h2><span class="tag">Tocá un día para ver el detalle</span></div><div class="vc-tira"></div></section>' +
+        '<div class="grid vc-medio">' +
+          '<section class="caja vc-semana"><div class="ct"><div><span class="tag">Pronóstico</span><h2>Próximos 7 días</h2></div><span class="vc-pista">Tocá un día para ver el detalle</span></div><div class="vc-tira" role="group" aria-label="Días de la semana"></div></section>' +
+          '<section class="caja vc-lluvia"><div class="ct"><div><span class="tag">Milímetros por día</span><h2>Lluvia esperada</h2></div><span class="vc-semana-tot"></span></div><div class="vc-barras"></div></section>' +
+        '</div>' +
         '<section class="caja vc-vent">' +
           '<div class="ct vc-vent-ct"><div><span class="tag">Deducidas del pronóstico por hora</span><h2>Ventanas para trabajar</h2></div><div class="chips vc-tareas" role="group" aria-label="Labor"></div></div>' +
           '<p class="vc-vent-lead"></p>' +
@@ -194,12 +197,9 @@
           '<div class="vc-horas"></div>' +
           '<p class="vc-nota vc-regla"></p>' +
         '</section>' +
-        '<div class="grid g2">' +
-          '<section class="caja"><div class="ct"><h3>Temperatura máxima y mínima</h3><span class="tag">°C</span></div><div class="vc-lineas"></div></section>' +
-          '<section class="caja"><div class="ct"><h3>Lluvia esperada</h3><span class="tag">mm por día</span></div><div class="vc-barras"></div></section>' +
-        '</div>' +
+        '<section class="caja vc-temps"><div class="ct"><div><span class="tag">Grados Celsius</span><h2>Temperatura de la semana</h2></div><span class="vc-temps-r"></span></div><div class="vc-lineas"></div></section>' +
         '<section class="caja vc-sim">' +
-          '<div class="ct"><h2>Simulador de lluvia</h2><span class="tag">Con la lectura actual del suelo</span></div>' +
+          '<div class="ct"><div><span class="tag">Con la lectura actual del suelo</span><h2>Simulador de lluvia</h2></div></div>' +
           '<div class="vc-sim-grid">' +
             '<div class="vc-sim-ctrl">' +
               '<div class="campo"><label for="vcMmN">Lluvia acumulada (mm)</label>' +
@@ -231,17 +231,32 @@
         }).join("");
       }
 
+      // Icono de una hora: luna de noche, nube con lluvia si la probabilidad es alta
+      var LUNA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>';
+      function icHora(y){ return y.p >= 55 ? AG.iconoCielo("lluvia") : !y.luz ? LUNA : y.p >= 30 ? AG.iconoCielo("nublado") : y.p >= 15 ? AG.iconoCielo("mixto") : AG.iconoCielo("sol"); }
+      function tiraHoras(){
+        var ya = Math.floor(horaCR()), hs = vent[0].hs.concat(vent[1] ? vent[1].hs : []), out = "";
+        for (var k = 0; k < 8; k++){
+          var i = ya + 1 + k * 2, y = hs[i]; if (!y) break;
+          out += '<li' + (k === 0 ? ' class="ya"' : "") + '><span class="vc-hh">' + (k === 0 ? "Ahora" : H(hTxt(y.h).replace(" a. m.", " a.m.").replace(" p. m.", " p.m."))) + '</span><span class="vc-hi">' + icHora(y) + '</span><b>' + AG.fmt(k === 0 ? r.ahora.temp : y.t) + '°</b><span class="vc-hp' + (y.p >= 50 ? " alta" : "") + '"><i style="width:' + Math.max(6, y.p) + '%"></i>' + y.p + " %</span></li>";
+        }
+        return '<ol class="vc-hrs" aria-label="Próximas horas">' + out + "</ol>";
+      }
+
       function pintarHoy(){
         var cielo = cieloHoy(r), a = r.ahora, v = vent[0][st.tarea];
+        var c = cultivoDe(r.cultivo), rg = c ? c.suelo : AG.sensor("suelo").optimo;
+        function met(t, val, pct, ok){ return '<div><span class="tag">' + t + "</span><b>" + val + '</b><span class="vc-mb' + (ok === false ? " fuera" : "") + '"><i style="width:' + Math.max(3, Math.min(100, pct)) + '%"></i></span></div>'; }
         q(".vc-hoy").innerHTML =
           '<div class="vc-hoy-top"><div><span class="tag">Hoy en ' + H(r.lugar) + '</span><p class="vc-hoy-sub">' + H(r.nombre) + " · " + AG.fmt(r.altitud) + ' m</p></div><div class="vc-cielo-ic">' + AG.iconoCielo(cielo) + "</div></div>" +
           '<div class="vc-temp"><b class="serif"><span class="vc-num">0</span><small>°C</small></b><span class="vc-cielo-t">' + H(CIELO[cielo]) + '<br><span>Máx ' + pron[0].max + "° · mín " + pron[0].min + "°</span></span></div>" +
           '<p class="vc-hoy-vent"><span class="vc-dot ' + v.nivel + '"></span>' + (v.mejor ? "Ventana para " + TAREAS[st.tarea].verbo + " hoy: <b>" + H(rangoTxt(v.mejor)) + "</b>" : "Hoy no queda ventana para " + TAREAS[st.tarea].verbo + ".") + "</p>" +
+          tiraHoras() +
           '<div class="vc-hoy-m">' +
-            '<div><span class="tag">Humedad</span><b>' + AG.fmt(a.hum) + ' %</b></div>' +
-            '<div><span class="tag">Viento</span><b>' + AG.fmt(a.viento * 3.6) + ' km/h</b></div>' +
-            '<div><span class="tag">Lluvia hoy</span><b>' + AG.fmt(a.lluvia, 1) + ' mm</b></div>' +
-            '<div><span class="tag">Suelo</span><b>' + AG.fmt(a.suelo) + ' %</b></div>' +
+            met("Humedad", AG.fmt(a.hum) + " %", a.hum) +
+            met("Viento", AG.fmt(a.viento * 3.6) + " km/h", a.viento * 3.6 / 30 * 100) +
+            met("Lluvia hoy", AG.fmt(a.lluvia, 1) + " mm", a.lluvia / 20 * 100) +
+            met("Suelo · rango " + rg[0] + "–" + rg[1], AG.fmt(a.suelo) + " %", a.suelo, a.suelo >= rg[0] && a.suelo <= rg[1]) +
           "</div>";
         AG.contar(q(".vc-num"), a.temp, 1);
       }
@@ -249,9 +264,10 @@
       function arco(d, i){
         var sale = d.sol.sale, pone = d.sol.pone, ya = horaCR() * 60, f = (ya - sale) / (pone - sale);
         var punto = "";
-        if (i === 0 && f >= 0 && f <= 1){ var ang = Math.PI * (1 - f); punto = '<circle class="vc-arco-sol" cx="' + (100 + 86 * Math.cos(ang)).toFixed(1) + '" cy="' + (70 - 58 * Math.sin(ang)).toFixed(1) + '" r="6"/>'; }
+        if (i === 0 && f >= 0 && f <= 1){ var ang = Math.PI * (1 - f); punto = '<circle cx="' + (100 + 86 * Math.cos(ang)).toFixed(1) + '" cy="' + (70 - 58 * Math.sin(ang)).toFixed(1) + '" r="6.5" fill="#d3ea6a" stroke="#24391a" stroke-width="1.5"/>'; }
         var nota = i !== 0 ? duracion(pone - sale) + " de luz" : f < 0 ? "Amanece en " + duracion(sale - ya) : f > 1 ? "El sol ya se ocultó" : "Quedan " + duracion(pone - ya) + " de luz";
-        return '<div class="vc-ciclo"><svg viewBox="0 0 200 78" aria-hidden="true"><path class="vc-arco-h" d="M6 70H194"/><path class="vc-arco" d="M14 70A86 58 0 0 1 186 70"/>' + punto + "</svg>" +
+        return '<div class="vc-ciclo"><svg viewBox="0 0 200 78" aria-hidden="true"><defs><linearGradient id="vcArG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3ea6a" stop-opacity=".55"/><stop offset="1" stop-color="#d3ea6a" stop-opacity="0"/></linearGradient></defs>' +
+          '<path d="M14 70A86 58 0 0 1 186 70Z" fill="url(#vcArG)"/><path d="M6 70H194" fill="none" stroke="#17200f" stroke-opacity=".14" stroke-width="1"/><path d="M14 70A86 58 0 0 1 186 70" fill="none" stroke="#5f7f2b" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="3 4"/>' + punto + "</svg>" +
           '<div class="vc-ciclo-l"><span><span class="tag">Amanecer</span>' + H(hm(sale)) + '</span><span class="vc-ciclo-n">' + H(nota) + '</span><span><span class="tag">Atardecer</span>' + H(hm(pone)) + "</span></div></div>";
       }
 
@@ -265,17 +281,20 @@
           arco(d, st.dia) +
           '<p class="vc-det-hacer"><span class="tag">Qué hacer</span>' + H(queHacer(d)) + "</p>";
         var b = q(".vc-prob .barra i");
-        b.style.background = d.lluvia >= 70 ? "var(--cielo)" : "var(--helecho)";
+        b.style.background = "linear-gradient(90deg,rgb(91 127 149/.35),var(--cielo))";
         requestAnimationFrame(function(){ b.style.width = d.lluvia + "%"; });
       }
 
+      // Lista de 7 días con barra de rango de temperatura sobre la escala de la semana
       function pintarTira(){
+        var lo = Math.min.apply(0, pron.map(function(d){ return d.min; })), hi = Math.max.apply(0, pron.map(function(d){ return d.max; })), span = Math.max(1, hi - lo);
         q(".vc-tira").innerHTML = pron.map(function(d, i){
-          return '<button type="button" class="vc-dia' + (i === st.dia ? " on" : "") + '" data-d="' + i + '" aria-pressed="' + (i === st.dia) + '" style="--i:' + i + '">' +
-            '<span class="tag">' + (i === 0 ? "Hoy" : H(d.dia)) + '</span><span class="vc-dia-f">' + H(AG.fecha(d.t)) + "</span>" +
-            '<span class="vc-dia-ic">' + AG.iconoCielo(d.cielo) + "</span>" +
-            '<span class="vc-dia-t"><b>' + d.max + "°</b> " + d.min + "°</span>" +
-            '<span class="vc-dia-ll' + (d.lluvia >= 70 ? " alta" : "") + '">' + d.lluvia + " % · " + d.mm + " mm</span></button>";
+          var a = (d.min - lo) / span * 100, w = (d.max - d.min) / span * 100;
+          return '<button type="button" class="vc-dia' + (i === st.dia ? " on" : "") + '" data-d="' + i + '" aria-pressed="' + (i === st.dia) + '" style="--i:' + i + '" aria-label="' + H((DIAS[d.dia] || d.dia) + ": " + CIELO[d.cielo] + ", " + d.max + " a " + d.min + " grados, " + d.lluvia + " % de lluvia") + '">' +
+            '<span class="vc-dia-n"><b>' + (i === 0 ? "Hoy" : H(DIAS[d.dia] || d.dia)) + '</b><span class="vc-dia-f">' + H(AG.fecha(d.t)) + "</span></span>" +
+            '<span class="vc-dia-ic c-' + d.cielo + '">' + AG.iconoCielo(d.cielo) + "</span>" +
+            '<span class="vc-dia-ll' + (d.lluvia >= 60 ? " alta" : "") + '"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1C6 1 1.5 6.4 1.5 9.2A4.5 4.5 0 0 0 10.5 9.2C10.5 6.4 6 1 6 1Z" fill="currentColor" fill-opacity="' + (0.25 + d.lluvia / 130).toFixed(2) + '"/></svg>' + d.lluvia + " %</span>" +
+            '<span class="vc-dia-t"><span class="vc-dia-min">' + d.min + '°</span><span class="vc-rg-b"><i style="left:' + a.toFixed(1) + "%;width:" + Math.max(6, w).toFixed(1) + '%"></i></span><b>' + d.max + "°</b></span></button>";
         }).join("");
       }
 
@@ -313,17 +332,24 @@
 
       function pintarGraficas(){
         AG.lineas(q(".vc-lineas"), { alto: 200, unidad: "°C", dec: 0, ejeX: "fecha", series: [
-          { nombre: "Máxima", color: cv("teja"), datos: pron.map(function(d){ return { t: d.t, v: d.max }; }), area: true },
-          { nombre: "Mínima", color: cv("cielo"), datos: pron.map(function(d){ return { t: d.t, v: d.min }; }) }
+          { nombre: "Máxima", color: cv("helecho"), datos: pron.map(function(d){ return { t: d.t, v: d.max }; }), area: true },
+          { nombre: "Mínima", color: cv("cielo"), datos: pron.map(function(d){ return { t: d.t, v: d.min }; }), area: true }
         ] });
+        var hi = Math.max.apply(0, pron.map(function(d){ return d.max; })), lo = Math.min.apply(0, pron.map(function(d){ return d.min; }));
+        q(".vc-temps-r").innerHTML = '<span class="vc-tr"><i class="mx"></i>Máx <b>' + hi + '°</b></span><span class="vc-tr"><i class="mn"></i>Mín <b>' + lo + "°</b></span>";
         pintarBarras();
       }
       function pintarBarras(){
         var cont = q(".vc-barras"), tot = suma(pron, function(d){ return d.mm; });
-        AG.barras(cont, pron.map(function(d, i){ return { etiqueta: i === 0 ? "Hoy" : d.dia, v: d.mm, color: i === st.dia ? "var(--tinta)" : d.mm >= 15 ? "var(--teja)" : "var(--cielo)" }; }), { alto: 200, unidad: " mm" });
+        AG.barras(cont, pron.map(function(d, i){ return { etiqueta: i === 0 ? "Hoy" : d.dia, v: d.mm, color: i === st.dia ? "linear-gradient(180deg,var(--helecho),var(--musgo))" : d.mm >= 15 ? "linear-gradient(180deg,var(--cielo),rgb(91 127 149/.55))" : "linear-gradient(180deg,rgb(91 127 149/.6),rgb(91 127 149/.22))" }; }), { alto: 196, unidad: " mm" });
         var fila = cont.firstChild;
         if (fila) [].forEach.call(fila.children, function(c, i){ c.classList.add("vc-barra"); c.title = "Ver " + (DIAS[pron[i].dia] || pron[i].dia); c.addEventListener("click", function(){ elegirDia(i); }); });
-        cont.insertAdjacentHTML("beforeend", '<p class="vc-nota">Semana: <b>' + tot + " mm</b> en total. En teja, los días con 15 mm o más.</p>");
+        var fuertes = pron.filter(function(d){ return d.mm >= 15; }).length;
+        q(".vc-semana-tot").innerHTML = '<b class="serif">' + tot + "</b> mm en la semana";
+        cont.insertAdjacentHTML("beforeend", '<div class="vc-p7" aria-label="Probabilidad de lluvia por día">' + pron.map(function(d, i){
+          return '<span class="' + (i === st.dia ? "on" : "") + '" style="background:rgb(91 127 149/' + (0.06 + d.lluvia / 100 * .62).toFixed(2) + ');color:' + (d.lluvia >= 55 ? "var(--hoja)" : "var(--tinta)") + '"><b>' + d.lluvia + "%</b></span>";
+        }).join("") + '</div><div class="vc-p7-l"><span>Probabilidad de lluvia</span><span class="vc-p7-g"><i></i>0 a 100 %</span></div>');
+        cont.insertAdjacentHTML("beforeend", '<p class="vc-nota">' + (fuertes ? "<b>" + fuertes + (fuertes === 1 ? " día" : " días") + "</b> con 15 mm o más, con la barra más intensa. " : "") + "En verde, el día que estás viendo.</p>");
       }
 
       // ---------- Simulador ----------
@@ -401,7 +427,7 @@
         vent = ventanas(r, pron);
         if (st.mm == null) st.mm = pron[st.dia].mm;
         pintarRobots();
-        q(".vc-mant").innerHTML = r.estado !== "activo" ? '<div class="aviso">' + AG.icono("alerta", "vc-ic") + "<div><b>" + H(r.id) + " está en " + H(r.estado) + ".</b> Las lecturas pueden estar desactualizadas; tomalas como referencia.</div></div>" : "";
+        q(".vc-mant").innerHTML = r.estado !== "activo" ? '<div class="aviso vc-aviso-mant">' + AG.icono("alerta", "vc-ic") + "<div><b>" + H(r.id) + " está en " + H(r.estado) + ".</b> Las lecturas pueden estar desactualizadas; tomalas como referencia.</div></div>" : "";
         pintarHoy(); pintarDetalle(); pintarTira(); pintarGraficas();
         // Las partes que "calculan" muestran un esqueleto breve
         var yo = ++carga;

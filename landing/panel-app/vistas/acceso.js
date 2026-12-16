@@ -27,20 +27,20 @@
         var r = R * (1 + .07 * Math.sin(3 * a + i * .7) + .045 * Math.sin(5 * a + i * 1.3) + .02 * Math.sin(9 * a));
         pts.push((cx + r * Math.cos(a) * 1.55).toFixed(1) + " " + (cy + r * Math.sin(a) * .62).toFixed(1));
       }
-      (i % 2 ? gb : ga).push('<path class="ac-curva" pathLength="1" style="--d:' + (i * .16).toFixed(2) + 's" d="M' + pts.join(" L") + 'Z"/>');
+      (i % 2 ? gb : ga).push('<path class="ac-curva" fill="none" stroke="#d3ea6a" pathLength="1" style="--d:' + (i * .16).toFixed(2) + 's" d="M' + pts.join(" L") + 'Z"/>');
     }
     return '<g class="ac-curvas ac-curvas-a">' + ga.join("") + '</g><g class="ac-curvas ac-curvas-b">' + gb.join("") + "</g>";
   }
 
   function arte(){
     return '<svg class="ac-svg" viewBox="0 0 600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
-      '<circle class="ac-sol" cx="470" cy="150" r="34"/>' +
-      '<path class="ac-loma1" d="M0 330 C 90 280 170 262 262 292 S 440 238 600 276 V560 H0Z"/>' +
+      '<circle class="ac-sol" cx="470" cy="150" r="34" fill="#d3ea6a"/>' +
+      '<path class="ac-loma1" fill="#f1ede2" fill-opacity=".06" d="M0 330 C 90 280 170 262 262 292 S 440 238 600 276 V560 H0Z"/>' +
       curvas() +
-      '<path class="ac-loma2" d="M0 470 C 110 430 210 446 318 470 S 500 500 600 452 V560 H0Z"/>' +
-      '<path class="ac-surcos" d="M40 520 Q 160 492 290 512 M70 540 Q 200 514 330 534 M330 520 Q 450 500 580 488"/>' +
+      '<path class="ac-loma2" fill="#17200f" fill-opacity=".45" d="M0 470 C 110 430 210 446 318 470 S 500 500 600 452 V560 H0Z"/>' +
+      '<path class="ac-surcos" fill="none" stroke="#f1ede2" stroke-opacity=".18" stroke-dasharray="3 5" d="M40 520 Q 160 492 290 512 M70 540 Q 200 514 330 534 M330 520 Q 450 500 580 488"/>' +
       [[286, 318, "AS01"], [214, 396, "AS02"], [452, 360, "AS03"]].map(function(p, i){
-        return '<g class="ac-pt" data-pt="' + p[2] + '" style="--d:' + (1.2 + i * .25) + 's"><circle class="ac-ping" cx="' + p[0] + '" cy="' + p[1] + '" r="5"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="4"/><text x="' + (p[0] + 10) + '" y="' + (p[1] + 3) + '">' + p[2] + "</text></g>";
+        return '<g class="ac-pt" data-pt="' + p[2] + '" style="--d:' + (1.2 + i * .25) + 's"><circle class="ac-ping" fill="none" stroke="#d3ea6a" cx="' + p[0] + '" cy="' + p[1] + '" r="5"/><circle fill="#d3ea6a" cx="' + p[0] + '" cy="' + p[1] + '" r="4"/><text fill="#f1ede2" fill-opacity=".6" font-size="9" x="' + (p[0] + 10) + '" y="' + (p[1] + 3) + '">' + p[2] + "</text></g>";
       }).join("") +
       "</svg>";
   }
@@ -59,6 +59,20 @@
     return out;
   }
 
+  // Lecturas de ejemplo en tarjetas de vidrio sobre el arte
+  function lecturas(){
+    var r = AG.robot("AS01"); if (!r) return "";
+    var items = [
+      { k: "suelo", t: "Humedad del suelo", v: AG.fmt(r.ahora.suelo, 0), u: "%", p: r.ahora.suelo, c: "#d3ea6a" },
+      { k: "temp", t: "Temperatura", v: AG.fmt(r.ahora.temp, 1), u: "°C", p: r.ahora.temp / 40 * 100, c: "#d3ea6a" },
+      { k: "hum", t: "Humedad del aire", v: AG.fmt(r.ahora.hum, 0), u: "%", p: r.ahora.hum, c: "#5b7f95" }
+    ];
+    return '<div class="ac-lect" aria-hidden="true"><div class="ac-lect-g">' + items.map(function(it){
+      return '<div class="ac-lc"><span class="ac-lc-t">' + it.t + '</span><b>' + it.v + "<small>" + it.u + '</small></b><span class="ac-lc-b"><i style="width:' + Math.round(Math.max(4, Math.min(100, it.p))) + "%;background:" + it.c + '"></i></span></div>';
+    }).join("") + '</div><span class="ac-lc-pie">' + h(r.id) + " · " + h(r.lugar.split(",")[0]) + "</span></div>";
+  }
+  var HOJA = '<svg class="ac-hoja" viewBox="0 0 24 24" fill="none" stroke="#d3ea6a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>';
+
   function clave(id, etiqueta, auto){
     return '<div class="campo"><label for="ac-' + id + '">' + etiqueta + '</label><div class="ac-clave"><input class="input" id="ac-' + id + '" name="clave" type="password" autocomplete="' + auto + '" aria-describedby="ac-err-' + id + '"><button type="button" class="ac-ver" data-ver="ac-' + id + '" aria-label="Mostrar contraseña">Mostrar</button></div><span class="ac-mayus" data-mayus hidden>Bloq Mayús está activado</span><span class="ac-err" id="ac-err-' + id + '" data-err="clave" role="alert"></span></div>';
   }
@@ -72,8 +86,8 @@
       document.body.classList.add("sin-menu");
       var timers = [];
       var raiz = AG.el('<div class="v-acceso">' +
-        '<aside class="ac-arte"><a class="ac-logo" href="#/inicio">Agrótico</a>' +
-        '<div class="ac-frase"><p class="tag">Para fincas de altura</p><h2 class="serif">Tu finca, <em>leída</em> de cerca.</h2><p>Once sensores, el clima de la semana y un asistente que entiende tu cultivo.</p></div>' +
+        '<aside class="ac-arte"><a class="ac-logo" href="#/inicio">' + HOJA + 'Agrótico<span>Smart</span></a>' +
+        '<div class="ac-frase"><p class="tag">Para fincas de altura</p><h2 class="serif">Tu finca, <em>leída</em> de cerca.</h2><p>Once sensores, el clima de la semana y un asistente que entiende tu cultivo.</p></div>' + lecturas() +
         arte() + '<div class="ac-pie-arte"><p class="ac-dato" aria-hidden="true"><i class="ac-vivo"></i><span class="tag">Ahora</span><span class="ac-dato-txt" data-dato></span></p><p class="tag ac-coord">9°48′ N · 83°51′ O · 1.390 m</p></div></aside>' +
         '<section class="ac-lado"><a class="ac-volver" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a la landing</a><div class="ac-caja">' +
         '<div class="ac-tabs" role="tablist" data-on="entrar"><button type="button" role="tab" data-tab="entrar" class="on" aria-selected="true">Entrar</button><button type="button" role="tab" data-tab="registro" aria-selected="false">Crear cuenta</button><i class="ac-ind"></i></div>' +

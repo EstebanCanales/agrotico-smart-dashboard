@@ -27,6 +27,27 @@
   // Colores tomados de las variables del shell (las gráficas SVG necesitan el valor resuelto)
   function color(nombre, resp){ try { var v = getComputedStyle(document.documentElement).getPropertyValue(nombre).trim(); return v || resp; } catch (e){ return resp; } }
 
+  // Mini gráfica con área en degradado (no depende de la versión del núcleo)
+  var chN = 0;
+  function spark(datos, col, w, h, op){
+    op = op || {}; var v = datos.map(function(p){ return p.v != null ? p.v : p; });
+    var mn = Math.min.apply(0, v), mx = Math.max.apply(0, v); if (mx === mn) mx = mn + 1;
+    var pts = v.map(function(y, i){ return [(i / (v.length - 1) * w).toFixed(1), (3 + (1 - (y - mn) / (mx - mn)) * (h - 6)).toFixed(1)]; });
+    var d = pts.map(function(p, i){ return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" "), id = "vmCh" + (++chN), u = pts[pts.length - 1];
+    return '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + h + 'px;overflow:visible" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity="' + (op.o || .28) + '"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + d + " L" + w + " " + h + " L0 " + h + ' Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (op.g || 1.6) + '" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+      (op.punto ? '<circle cx="' + u[0] + '" cy="' + u[1] + '" r="2.6" fill="' + col + '"/>' : "") + "</svg>";
+  }
+  // Rellena con degradado el área de la gráfica principal (AG.lineas)
+  function degradar(cont, col){
+    var svg = cont.querySelector("svg"); if (!svg) return;
+    var ar = svg.querySelector("path.area, path[fill-opacity]"); if (!ar) return;
+    var id = "vmGr" + (++chN), NS = "http://www.w3.org/2000/svg", defs = document.createElementNS(NS, "defs");
+    defs.innerHTML = '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".32"/><stop offset=".75" stop-color="' + col + '" stop-opacity=".04"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient>';
+    svg.insertBefore(defs, svg.firstChild);
+    ar.setAttribute("fill", "url(#" + id + ")"); ar.removeAttribute("fill-opacity");
+  }
+
   // Productos que siembran tus robots
   function tusCultivos(){
     var vistos = {}, l = [];
@@ -89,7 +110,7 @@
     render: function(el, params){
       if (params && params[0]){ var dp = decodeURIComponent(params[0]); if (precio(dp)) estado.sel = dp; }
       if (estado.comp === estado.sel) estado.comp = "";
-      var C = { sube: color("--helecho", "#5f7f2b"), baja: color("--teja", "#b5512d"), comp: color("--cielo", "#5b7f95") };
+      var C = { sube: color("--helecho", "#5f7f2b"), baja: color("--cielo", "#5b7f95"), comp: color("--musgo", "#24391a"), lima: color("--lima", "#d3ea6a") };
       var opciones = AG.precios.map(function(p){ return '<option value="' + AG.h(p.producto) + '">' + AG.h(p.producto) + "</option>"; }).join("");
       var mios = tusCultivos();
 
@@ -101,13 +122,13 @@
                 '<p class="vm-hval sk"><b class="serif"><span class="vm-hnum">0</span><small> de ' + mios.length + "</small></b></p>" +
                 '<p class="vm-hnota"></p></div>' +
               '<ul class="vm-hlista">' + mios.map(function(m){
-                return '<li><button class="vm-hfila sk" type="button" data-p="' + AG.h(m.p.producto) + '"><span class="vm-hn"><b>' + AG.h(m.p.producto) + '</b><small class="tag">' + AG.h(m.r.id + " · " + m.r.lugar.split(",")[0]) + '</small></span><span class="vm-hp"></span><span class="vm-hv"></span></button></li>';
+                return '<li><button class="vm-hfila sk" type="button" data-p="' + AG.h(m.p.producto) + '"><span class="vm-hn"><b>' + AG.h(m.p.producto) + '</b><small class="tag">' + AG.h(m.r.id + " · " + m.r.lugar.split(",")[0]) + '</small></span><span class="vm-hs">' + spark(hist(m.p.producto, 30), C.lima, 96, 30, { o: .3, punto: true }) + '</span><span class="vm-hp"></span><span class="vm-hv"></span></button></li>';
               }).join("") + "</ul>" +
             "</section>" +
             '<section class="caja vm-mov" aria-label="Movimientos del mercado">' +
-              '<div class="vm-movit sk"><span class="tag">Más subió</span><b class="serif sube vm-k1">—</b><small class="vm-k1n"></small></div>' +
-              '<div class="vm-movit sk"><span class="tag">Más bajó</span><b class="serif baja vm-k2">—</b><small class="vm-k2n"></small></div>' +
-              '<div class="vm-movit sk"><span class="tag">Alertas</span><b class="serif vm-k3">—</b><small class="vm-k3n"></small></div>' +
+              '<div class="vm-movit sk"><span class="vm-mic sube" aria-hidden="true">↗</span><span class="tag">Más subió</span><b class="serif sube vm-k1">—</b><small class="vm-k1n"></small><span class="vm-ms vm-k1s"></span></div>' +
+              '<div class="vm-movit sk"><span class="vm-mic baja" aria-hidden="true">↘</span><span class="tag">Más bajó</span><b class="serif baja vm-k2">—</b><small class="vm-k2n"></small><span class="vm-ms vm-k2s"></span></div>' +
+              '<div class="vm-movit sk"><span class="vm-mic" aria-hidden="true">◎</span><span class="tag">Alertas</span><b class="serif vm-k3">—</b><small class="vm-k3n"></small></div>' +
             "</section>" +
           "</div>" +
 
@@ -180,6 +201,8 @@
         var top = orden[0], bajo = orden[orden.length - 1];
         $(".vm-k1").textContent = pctTxt(variacion(top)); $(".vm-k1n").textContent = top.producto + " · " + AG.colones(top.actual);
         $(".vm-k2").textContent = pctTxt(variacion(bajo)); $(".vm-k2n").textContent = bajo.producto + " · " + AG.colones(bajo.actual);
+        $(".vm-k1s").innerHTML = spark(hist(top.producto, 30), C.sube, 120, 34);
+        $(".vm-k2s").innerHTML = spark(hist(bajo.producto, 30), C.baja, 120, 34);
         var ok = alertas.filter(cumple).length;
         $(".vm-k3").textContent = alertas.length ? ok + " de " + alertas.length : "0";
         $(".vm-k3n").textContent = !alertas.length ? "Todavía no tenés alertas" : ok === 1 ? "se cumple hoy" : ok ? "se cumplen hoy" : "ninguna se cumple todavía";
@@ -215,7 +238,7 @@
               '<span class="vm-pr">' + AG.h(p.region) + "</span></td>" +
             '<td class="vm-r"><span class="vm-num">' + AG.colones(p.actual) + '</span><span class="vm-u">por ' + AG.h(p.unidad) + "</span></td>" +
             '<td class="vm-r"><span class="vm-var ' + c + '">' + pctTxt(v) + '</span><span class="vm-u">antes ' + AG.colones(p.anterior) + "</span></td>" +
-            '<td class="vm-ch sk">' + AG.chispa(hist(p.producto, 30), v >= 0 ? C.sube : C.baja, 110, 30) + "</td></tr>";
+            '<td class="vm-ch sk">' + spark(hist(p.producto, 30), v >= 0 ? C.sube : C.baja, 110, 30, { punto: true }) + "</td></tr>";
         }).join("");
       }
 
@@ -251,7 +274,7 @@
               { nombre: q.producto, color: C.comp, datos: B, grosor: 2 },
               { nombre: "Base 100", color: "rgb(23 32 15/.35)", datos: A.map(function(d){ return { t: d.t, v: 100 }; }), punteada: true, grosor: 1 }
             ],
-            alto: 240, unidad: "", dec: 1, ejeX: "fecha"
+            alto: 260, unidad: "", dec: 1, ejeX: "fecha"
           });
           var gana = Math.abs(fa - fb) < 0.5 ? "Los dos se movieron casi igual" : (fa > fb ? p.producto : q.producto) + " rindió mejor por " + AG.fmt(Math.abs(fa - fb), 1) + " puntos";
           $(".vm-gnota").textContent = "Índice base 100 al " + AG.fecha(datos[0].t) + ". " + p.producto + " " + pctTxt(fa - 100) + ", " + q.producto + " " + pctTxt(fb - 100) + ". " + gana + ".";
@@ -261,8 +284,9 @@
               { nombre: p.producto, color: col, datos: datos, area: true, grosor: 2.2 },
               { nombre: "Promedio del rango", color: "rgb(23 32 15/.4)", datos: datos.map(function(d){ return { t: d.t, v: Math.round(pr) }; }), punteada: true, grosor: 1.2 }
             ],
-            alto: 240, unidad: "₡/" + p.unidad, dec: 0, ejeX: "fecha"
+            alto: 260, unidad: "₡/" + p.unidad, dec: 0, ejeX: "fecha"
           });
+          degradar($(".vm-graf"), col);
           $(".vm-gnota").textContent = "";
         }
         function st(tt, val, nota, cls){ return '<div class="vm-st"><span class="tag">' + tt + '</span><b class="' + (cls || "") + '">' + val + "</b><small>" + nota + "</small></div>"; }

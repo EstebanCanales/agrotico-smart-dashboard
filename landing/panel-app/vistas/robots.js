@@ -113,6 +113,7 @@
     const nombres = { todos: "Todos", activo: "Activos", mantenimiento: "En mantenimiento", inactivo: "Inactivos" };
     el.innerHTML = '<div class="v-robots">' +
       '<div class="v-robots-atn" style="--i:0"></div>' +
+      '<section class="v-robots-resumen" aria-label="Resumen de la flota" style="--i:0"></section>' +
       '<div class="v-robots-barra" style="--i:1">' +
         '<label class="v-robots-buscar"><span class="v-robots-sr">Buscar robot</span>' +
           '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
@@ -149,6 +150,21 @@
           '<a href="#/robots/' + AG.h(r.id) + '">Ver ' + AG.h(r.id) + "</a></div></div>";
       }).join("");
     }
+    function pintarResumen(){
+      const c = C(), n = AG.robots.length || 1;
+      const cuenta = function(e){ return AG.robots.filter(function(r){ return r.estado === e; }).length; };
+      const act = cuenta("activo"), man = cuenta("mantenimiento"), ina = cuenta("inactivo");
+      const bat = AG.robots.reduce(function(x, r){ return x + r.bateria; }, 0) / n;
+      const lec = AG.robots.reduce(function(x, r){ return x + (r.lecturas || 0); }, 0);
+      const conDatos = AG.robots.filter(function(r){ return r.lecturas; });
+      const sOk = conDatos.reduce(function(x, r){ return x + sensoresOk(r); }, 0), sTot = conDatos.length * AG.sensores.length || 1;
+      $(".v-robots-resumen").innerHTML =
+        '<div class="v-robots-rs"><span class="tag">Estado de la flota</span><div class="v-robots-rsbar" aria-hidden="true"><i class="a" style="flex:' + act + '"></i><i class="m" style="flex:' + man + '"></i><i class="n" style="flex:' + ina + '"></i></div>' +
+          '<p class="v-robots-rsley"><span class="a"><b>' + act + "</b> activos</span><span class=\"m\"><b>" + man + "</b> en mantenimiento</span><span class=\"n\"><b>" + ina + "</b> inactivos</span></p></div>" +
+        '<div class="v-robots-rs v-robots-rsg">' + AG.medidor(bat, { color: bat < 30 ? c.teja : c.helecho, unidad: "%", tam: 64, grosor: 10 }) + '<span><span class="tag">Batería promedio</span><b>' + AG.fmt(bat) + " %</b><small>" + AG.robots.filter(function(r){ return r.bateria < 20; }).length + " con batería baja</small></span></div>" +
+        '<div class="v-robots-rs v-robots-rsg">' + AG.medidor(sOk / sTot * 100, { color: c.helecho, unidad: "%", tam: 64, grosor: 10 }) + '<span><span class="tag">Sensores en rango</span><b>' + sOk + " de " + sTot + "</b><small>En los robots con lecturas</small></span></div>" +
+        '<div class="v-robots-rs v-robots-rsg"><span class="v-robots-rsico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><span><span class="tag">Lecturas totales</span><b>' + AG.fmt(lec) + "</b><small>Desde la instalación</small></span></div>";
+    }
     function pintarFiltros(){
       filtros.innerHTML = estados.map(function(e){
         const n = e === "todos" ? AG.robots.length : AG.robots.filter(function(r){ return r.estado === e; }).length;
@@ -161,18 +177,24 @@
       const n = sensoresOk(r);
       if (n == null) return '<p class="v-robots-sens vacio-s">Sin lecturas todavía</p>';
       return '<p class="v-robots-sens"><span class="v-robots-ticks" aria-hidden="true">' + AG.sensores.map(function(s){ return '<i' + (enRango(s, r.ahora[s.k]) ? "" : ' class="fuera"') + "></i>"; }).join("") + "</span>" +
-        '<span><b class="' + (n === AG.sensores.length ? "sube" : "baja") + '">' + n + " de " + AG.sensores.length + "</b> sensores en rango</span></p>";
+        '<span><b class="' + (n === AG.sensores.length ? "sube" : "") + '">' + n + " de " + AG.sensores.length + "</b> sensores en rango</span></p>";
     }
     function tarjeta(r){
-      return '<a class="caja v-robots-card" href="#/robots/' + AG.h(r.id) + '" data-id="' + AG.h(r.id) + '">' +
-        '<div class="v-robots-ccab"><span class="v-robots-id">' + AG.h(r.id) + '</span><span class="est ' + r.estado + '">' + AG.h(r.estado) + "</span></div>" +
-        '<h3 class="serif">' + AG.h(corto(r)) + "</h3>" +
-        '<p class="v-robots-lugar">' + AG.h(r.lugar) + (r.altitud ? " · " + AG.fmt(r.altitud) + " m" : "") + "</p>" +
+      const c = C(), bajo = r.bateria < 20, n = sensoresOk(r);
+      const chis = r.lecturas ? AG.chispa(AG.serie(r.id, "temp", 24, 60), r.estado === "activo" ? c.helecho : c.cielo, 260, 46, true) : "";
+      return '<a class="caja v-robots-card t-' + r.estado + '" href="#/robots/' + AG.h(r.id) + '" data-id="' + AG.h(r.id) + '">' +
+        '<div class="v-robots-ctop"><div class="v-robots-ctxt">' +
+          '<div class="v-robots-ccab"><span class="v-robots-id">' + AG.h(r.id) + '</span><span class="est ' + r.estado + '">' + AG.h(r.estado) + "</span></div>" +
+          "<h3>" + AG.h(corto(r)) + "</h3>" +
+          '<p class="v-robots-lugar">' + AG.h(r.lugar) + (r.altitud ? " · " + AG.fmt(r.altitud) + " m" : "") + "</p></div>" +
+          '<div class="v-robots-cbat" title="Batería ' + r.bateria + ' %">' + AG.medidor(r.bateria, { color: bajo ? c.teja : r.estado === "activo" ? c.helecho : c.cielo, unidad: "%", grosor: 9 }) + '<span class="tag">Batería</span></div>' +
+        "</div>" +
         puntos(r) +
         '<dl class="v-robots-datos"><div><dt>Cultivo</dt><dd>' + AG.h(r.cultivo) + "</dd></div>" +
           '<div><dt>Señal</dt><dd title="' + SENAL[r.senal] + '">' + senalSvg(r.senal) + '<span class="v-robots-sr">' + SENAL[r.senal] + "</span></dd></div>" +
           '<div><dt>Última lectura</dt><dd class="v-robots-ult" data-id="' + AG.h(r.id) + '">' + ultima(r) + "</dd></div></dl>" +
-        '<div class="v-robots-bat"><span class="tag">Batería</span>' + bateria(r, true) + "</div>" +
+        (chis ? '<div class="v-robots-cchis"><span class="v-robots-cchl"><span>Temperatura · 24 h</span><b>' + AG.fmt(r.ahora.temp, 1) + " °C</b></span>" + chis + "</div>" :
+          '<div class="v-robots-cchis vacia"><span class="v-robots-cchl"><span>Sin lecturas todavía</span></span></div>') +
         '<span class="v-robots-ir" aria-hidden="true">→</span></a>';
     }
     function th(txt, k){
@@ -186,13 +208,13 @@
           const n = sensoresOk(r);
           return '<tr class="clic" tabindex="0" data-id="' + AG.h(r.id) + '" aria-label="Abrir ' + AG.h(r.nombre) + '"><td><span class="v-robots-id">' + AG.h(r.id) + "</span><br><b>" + AG.h(corto(r)) + "</b></td>" +
             '<td><span class="est ' + r.estado + '">' + AG.h(r.estado) + "</span></td><td>" + AG.h(r.lugar) + "</td><td>" + AG.h(r.cultivo) + "</td>" +
-            '<td class="v-robots-num">' + (n == null ? "—" : '<span class="' + (n === AG.sensores.length ? "sube" : "baja") + '">' + n + "</span> de " + AG.sensores.length) + "</td>" +
+            '<td class="v-robots-num">' + (n == null ? "—" : '<span class="' + (n === AG.sensores.length ? "sube" : "") + '">' + n + "</span> de " + AG.sensores.length) + "</td>" +
             '<td class="v-robots-tbat">' + bateria(r, true) + "</td><td>" + senalSvg(r.senal) + '<span class="v-robots-sr">' + SENAL[r.senal] + '</span></td><td class="v-robots-ult" data-id="' + AG.h(r.id) + '">' + ultima(r) + "</td></tr>";
         }).join("") + "</tbody></table></div>";
     }
     function pintar(nuevo){
       clearTimeout(tEsq); tEsq = null;
-      pintarFiltros(); pintarAtencion();
+      pintarFiltros(); pintarAtencion(); pintarResumen();
       const rs = visibles();
       $(".v-robots-res").textContent = (rs.length === AG.robots.length ? "Mostrando los " + rs.length + " robots" : "Mostrando " + rs.length + " de " + AG.robots.length + " robots") + " · orden: " + ORDEN[lista.orden].toLowerCase();
       if (!rs.length){
@@ -217,7 +239,7 @@
     cont.addEventListener("keydown", function(e){ if (e.target.closest("button")) return; const tr = e.target.closest("tr.clic"); if (tr && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); AG.ir("robots/" + tr.dataset.id); } });
 
     // Entrada: esqueleto breve mientras "llegan" los equipos
-    pintarFiltros(); pintarAtencion();
+    pintarFiltros(); pintarAtencion(); pintarResumen();
     $(".v-robots-res").textContent = "Cargando robots…";
     cont.innerHTML = '<div class="v-robots-grid" aria-hidden="true">' + AG.robots.map(function(){
       return '<div class="caja v-robots-esqcard"><span class="v-robots-esq" style="width:40%;height:12px"></span><span class="v-robots-esq" style="width:70%;height:26px"></span><span class="v-robots-esq" style="width:55%;height:12px"></span><span class="v-robots-esq" style="height:56px;margin-top:8px"></span></div>';
@@ -380,9 +402,10 @@
     let visible = null, verTodo = false, grupoReg = "todos";
 
     el.innerHTML = '<div class="v-robots v-robots-det">' +
-      '<section class="v-robots-parte" aria-labelledby="vr-parte-t" style="--i:0">' +
-        '<p class="tag"><span class="v-robots-pulso' + (vivo ? " on" : "") + '"><i aria-hidden="true"></i>' + (vivo ? "En vivo" : "En pausa") + "</span> · " + (sinDatos ? "Sin lecturas todavía" : 'Última lectura <span class="v-robots-ultd">' + ultima(r).toLowerCase() + "</span>") + "</p>" +
-        '<h2 id="vr-parte-t" class="serif v-robots-frase" aria-live="polite"></h2><p class="v-robots-partesub"></p>' +
+      '<section class="v-robots-parte t-' + r.estado + '" aria-labelledby="vr-parte-t" style="--i:0"><div class="v-robots-ptxt">' +
+        '<p class="v-robots-ptag"><span class="v-robots-pulso' + (vivo ? " on" : "") + '"><i aria-hidden="true"></i>' + (vivo ? "En vivo" : "En pausa") + '</span><span class="v-robots-psep" aria-hidden="true"></span>' + (sinDatos ? "Sin lecturas todavía" : 'Última lectura <span class="v-robots-ultd">' + ultima(r).toLowerCase() + "</span>") + "</p>" +
+        '<h2 id="vr-parte-t" class="v-robots-frase" aria-live="polite"></h2><p class="v-robots-partesub"></p></div>' +
+        '<div class="v-robots-psalud" aria-label="Salud del equipo"></div>' +
       "</section>" +
       '<section class="v-robots-sec" aria-labelledby="vr-met-t" style="--i:1"><div class="ct"><h2 id="vr-met-t">Sensores</h2><span class="tag">' + (vivo ? "Se actualizan cada 5 s · tocá uno para verlo en la gráfica" : "Última lectura recibida") + "</span></div>" +
         (sinDatos ? '<div class="caja v-robots-vacio"><b>Sin lecturas todavía</b><p>Las métricas aparecen aquí con la primera medición.</p></div>' : '<div class="v-robots-mets"></div>') + "</section>" +
@@ -426,11 +449,19 @@
     }
     pintarParte();
     if (sinDatos || r.estado === "mantenimiento") $(".v-robots-parte").classList.add("t-fuera");
+    function pintarSalud(){
+      const c = C(), n = sensoresOk(r), bajo = r.bateria < 20;
+      $(".v-robots-psalud").innerHTML =
+        '<div class="v-robots-ps">' + AG.medidor(r.bateria, { color: bajo ? c.teja : "#d3ea6a", unidad: "%", grosor: 9 }) + "<span>Batería</span></div>" +
+        '<div class="v-robots-ps">' + (n == null ? AG.medidor(0, { unidad: "", etiqueta: "—" }) : AG.medidor(n, { max: AG.sensores.length, color: n === AG.sensores.length ? "#d3ea6a" : "#d3ea6a", grosor: 9, unidad: "/" + AG.sensores.length })) + "<span>Sensores en rango</span></div>" +
+        '<div class="v-robots-ps v-robots-pss"><span class="v-robots-pbar" aria-hidden="true">' + [0, 1, 2, 3].map(function(i){ return '<i style="height:' + (30 + i * 22) + '%"' + (i < r.senal ? ' class="on"' : "") + "></i>"; }).join("") + "</span><b>" + SENAL[r.senal] + "</b><span>Señal</span></div>";
+    }
+    pintarSalud();
 
     // ---------- Métricas ----------
     const series = {};
     function claseMet(s){ return enRango(s, r.ahora[s.k]) ? "ok" : "fuera"; }
-    function chispa(s){ const c = C(); return AG.chispa(series[s.k], enRango(s, r.ahora[s.k]) ? c.helecho : c.teja, 140, 30); }
+    function chispa(s){ const c = C(); return AG.chispa(series[s.k], r.estado !== "activo" ? c.cielo : enRango(s, r.ahora[s.k]) ? c.helecho : c.teja, 140, 34, true); }
     if (!sinDatos){
       AG.sensores.forEach(function(s){ series[s.k] = AG.serie(r.id, s.k, 24, 30); });
       $(".v-robots-mets").innerHTML = AG.sensores.map(function(s){
@@ -482,10 +513,10 @@
       if (svg && b > a){
         const g = document.createElementNS(NS, "g"); g.setAttribute("class", "v-robots-banda");
         const mk = function(tag, at){ const n = document.createElementNS(NS, tag); Object.keys(at).forEach(function(k){ n.setAttribute(k, at[k]); }); g.appendChild(n); return n; };
-        mk("rect", { x: pl, y: Y(b), width: W - pl - pr, height: Math.max(0, Y(a) - Y(b)) });
-        if (b < hi) mk("path", { class: "lim", d: "M" + pl + " " + Y(b) + "H" + (W - pr) });
-        if (a > lo) mk("path", { class: "lim", d: "M" + pl + " " + Y(a) + "H" + (W - pr) });
-        const t = mk("text", { x: W - pr - 6, y: Math.max(pt + 10, Y(b) + 12), "text-anchor": "end", class: "eje" });
+        mk("rect", { x: pl, y: Y(b), width: W - pl - pr, height: Math.max(0, Y(a) - Y(b)), fill: "#d3ea6a", "fill-opacity": ".26" });
+        if (b < hi) mk("path", { class: "lim", d: "M" + pl + " " + Y(b) + "H" + (W - pr), stroke: "#5f7f2b", "stroke-opacity": ".55", "stroke-dasharray": "2 4", fill: "none" });
+        if (a > lo) mk("path", { class: "lim", d: "M" + pl + " " + Y(a) + "H" + (W - pr), stroke: "#5f7f2b", "stroke-opacity": ".55", "stroke-dasharray": "2 4", fill: "none" });
+        const t = mk("text", { x: W - pr - 6, y: Math.max(pt + 10, Y(b) + 12), "text-anchor": "end", class: "eje", fill: "#5f7f2b" });
         t.textContent = "Rango óptimo " + AG.fmt(s.optimo[0]) + "–" + AG.fmt(s.optimo[1]) + " " + s.unidad;
         svg.insertBefore(g, svg.firstChild);
       }
@@ -497,7 +528,7 @@
         "<div><dt>Mínimo</dt><dd><span data-n>" + AG.fmt(dmin, s.dec) + "</span> <small>" + u + "</small></dd></div>" +
         "<div><dt>Máximo</dt><dd><span data-n>" + AG.fmt(dmax, s.dec) + "</span> <small>" + u + "</small></dd></div>" +
         "<div><dt>Promedio</dt><dd><span data-n>" + AG.fmt(prom, s.dec) + "</span> <small>" + u + "</small></dd></div>" +
-        '<div><dt>En rango óptimo</dt><dd class="' + (dentro >= 70 ? "sube" : "baja") + '"><span data-n>' + AG.fmt(dentro) + "</span> <small>% del tiempo</small></dd></div>";
+        '<div><dt>En rango óptimo</dt><dd class="' + (dentro >= 70 ? "sube" : "") + '"><span data-n>' + AG.fmt(dentro) + "</span> <small>% del tiempo</small></dd></div>";
       const ns = el.querySelectorAll(".v-robots-stats [data-n]");
       [dmin, dmax, prom, dentro].forEach(function(v, i){ animarNum(ns[i], v * .92, v, i === 3 ? 0 : s.dec, 500); });
       const nota = $(".v-robots-compnota");
@@ -570,7 +601,7 @@
           '<div class="v-robots-dos"><div><dt>Cultivo</dt><dd>' + AG.h(r.cultivo) + "</dd></div><div><dt>Altitud</dt><dd>" + (r.altitud ? AG.fmt(r.altitud) + " m" : "—") + "</dd></div></div>" +
           '<div class="v-robots-dos"><div><dt>Instalado</dt><dd>' + AG.fecha(r.instalado + "T12:00:00", { year: "numeric" }) + "<small>" + (d ? "Hace " + d + " día" + (d === 1 ? "" : "s") : "Hoy") + "</small></dd></div>" +
             '<div><dt>Lecturas totales</dt><dd><span class="v-robots-lect">' + AG.fmt(r.lecturas) + "</span></dd></div></div>" +
-          "<div><dt>Batería</dt><dd>" + bateria(r, true) + "</dd></div>" +
+          '<div class="v-robots-fbat"><dt>Batería</dt><dd>' + bateria(r, true) + "</dd></div>" +
           '<div><dt>Señal</dt><dd class="v-robots-fsen">' + senalSvg(r.senal) + " " + SENAL[r.senal] + "</dd></div>" +
         "</dl>" +
         (sinDatos ? '<p class="v-robots-iano">El análisis con IA se habilita cuando el robot tenga lecturas.</p>' : '<a class="v-robots-ia" href="#/asistente/' + AG.h(r.id) + '">' + AG.icono("asistente") + "<span><b>Análisis con IA</b><small>Recomendaciones de cultivo y riesgos para " + AG.h(r.id) + '</small></span><span aria-hidden="true">→</span></a>') +
@@ -633,7 +664,7 @@
           m.querySelector(".v-robots-est").textContent = ok ? "En rango" : "Fuera de rango";
           if (v !== antes[s.k]){ m.classList.remove("late"); m.offsetWidth; m.classList.add("late"); }
         });
-        pintarParte();
+        pintarParte(); pintarSalud();
         const lec = eq.querySelector(".v-robots-lect"); if (lec) lec.textContent = AG.fmt(r.lecturas);
       }, 5000);
     }

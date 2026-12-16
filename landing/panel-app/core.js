@@ -2,6 +2,7 @@
 (function(){
   var AG = window.AG = window.AG || {};
   var NS = "http://www.w3.org/2000/svg";
+  var gradN = 0;
   AG.MAPA_CR = "M220.1 180.0 L190.3 167.8 L179.2 156.3 L185.5 146.8 L183.5 134.7 L168.3 121.6 L146.7 110.8 L127.9 103.8 L124.3 87.8 L109.9 78.0 L113.4 93.9 L102.5 107.0 L90.0 91.8 L72.3 86.4 L64.9 75.3 L65.2 58.6 L72.4 41.4 L56.9 33.6 L69.5 23.1 L77.8 16.0 L113.9 30.5 L126.5 23.4 L143.9 27.9 L152.9 39.2 L169.1 42.9 L182.2 31.3 L196.1 61.0 L217.3 83.1 L243.1 106.5 L221.9 111.4 L222.2 133.4 L233.6 141.6 L225.4 148.1 L227.5 158.0 L222.9 169.1 L220.1 180.0Z";
   AG.vistas = {}; AG.orden = [];
   // AG.registrar("robots", { titulo, tag, sub, icono, menu: true|false, cuenta(), acciones(cont, params), render(el, params) -> limpiar() })
@@ -32,7 +33,8 @@
     noticias: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
     ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
     alerta: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
-    mas: '<path d="M12 5v14M5 12h14"/>'
+    mas: '<path d="M12 5v14M5 12h14"/>',
+    salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'
   };
   AG.icono = function(n, cls){ return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + (IC[n] || IC.inicio) + "</svg>"; };
   AG.iconoCielo = function(c){
@@ -57,9 +59,11 @@
     var marcas = 5; for (var m = 0; m < marcas; m++){ var i = Math.round(m / (marcas - 1) * (n - 1)), t = op.series[0].datos[i].t; g += '<text class="eje" x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="' + (m === 0 ? "start" : m === marcas - 1 ? "end" : "middle") + '">' + (op.ejeX === "fecha" ? AG.fecha(t) : AG.hora(t)) + "</text>"; }
     op.series.forEach(function(s, si){
       var d = s.datos.map(function(p, i){ return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1); }).join(" ");
-      if (s.area) g += '<path d="' + d + " L" + X(n - 1) + " " + (H - pb) + " L" + pl + " " + (H - pb) + ' Z" fill="' + s.color + '" fill-opacity=".09"/>';
-      g += '<path class="ln" data-i="' + si + '" d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.grosor || 2) + '" stroke-linejoin="round"' + (s.punteada ? ' stroke-dasharray="5 5"' : "") + "/>";
-      g += '<circle class="punto" data-i="' + si + '" r="4" fill="' + s.color + '" stroke="#fff" stroke-width="2"/>';
+      if (s.area){ var gid = "agGr" + (++gradN);
+        g += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + s.color + '" stop-opacity="' + (si ? ".16" : ".30") + '"/><stop offset="1" stop-color="' + s.color + '" stop-opacity="0"/></linearGradient></defs>';
+        g += '<path class="area" d="' + d + " L" + X(n - 1) + " " + (H - pb) + " L" + pl + " " + (H - pb) + ' Z" fill="url(#' + gid + ')"/>'; }
+      g += '<path class="ln" data-i="' + si + '" d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.grosor || 2.2) + '" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"' + (s.punteada ? ' stroke-dasharray="5 5"' : "") + "/>";
+      g += '<circle class="punto" data-i="' + si + '" r="4.5" fill="' + s.color + '" stroke="#fff" stroke-width="2.2"/>';
     });
     g += '<path class="cruz" d=""/></svg><div class="tip"></div>';
     cont.classList.add("graf"); cont.innerHTML = g;
@@ -80,12 +84,35 @@
     svg.addEventListener("mouseleave", function(){ cont.classList.remove("hover"); });
   };
 
-  // Mini gráfica sin ejes
-  AG.chispa = function(datos, color, w, h){
-    w = w || 120; h = h || 32; var v = datos.map(function(p){ return p.v != null ? p.v : p; });
+  // Mini gráfica sin ejes. area: true agrega un relleno degradado bajo la línea
+  AG.chispa = function(datos, color, w, h, area){
+    w = w || 120; h = h || 32; color = color || "#5f7f2b"; var v = datos.map(function(p){ return p.v != null ? p.v : p; });
     var mn = Math.min.apply(0, v), mx = Math.max.apply(0, v); if (mx === mn) mx = mn + 1;
-    var d = v.map(function(y, i){ return (i ? "L" : "M") + (i / (v.length - 1) * w).toFixed(1) + " " + (2 + (1 - (y - mn) / (mx - mn)) * (h - 4)).toFixed(1); }).join(" ");
-    return '<svg viewBox="0 0 ' + w + " " + h + '" style="width:100%;height:' + h + 'px;display:block" preserveAspectRatio="none"><path d="' + d + '" fill="none" stroke="' + (color || "#5f7f2b") + '" stroke-width="1.6"/></svg>';
+    var pts = v.map(function(y, i){ return [(i / (v.length - 1) * w).toFixed(1), (3 + (1 - (y - mn) / (mx - mn)) * (h - 6)).toFixed(1)]; });
+    var d = pts.map(function(p, i){ return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+    var g = '<svg viewBox="0 0 ' + w + " " + h + '" style="width:100%;height:' + h + 'px;display:block;overflow:visible" preserveAspectRatio="none" aria-hidden="true">';
+    if (area){ var id = "agCh" + (++gradN);
+      g += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".28"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs><path d="' + d + " L" + w + " " + h + " L0 " + h + ' Z" fill="url(#' + id + ')"/>'; }
+    return g + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  };
+
+  // Medidor radial (anillo de 270°). AG.medidor(valor, { min, max, color, unidad, etiqueta, dec, tam, grosor, rango: [a, b] })
+  function arco(R, k0, k1){
+    k1 = Math.min(k1, .9999); if (k1 <= k0) return "";
+    var a0 = (135 + 270 * k0) * Math.PI / 180, a1 = (135 + 270 * k1) * Math.PI / 180;
+    var p = function(a){ return (50 + R * Math.cos(a)).toFixed(2) + " " + (50 + R * Math.sin(a)).toFixed(2); };
+    return "M" + p(a0) + " A" + R + " " + R + " 0 " + ((k1 - k0) * 270 > 180 ? 1 : 0) + " 1 " + p(a1);
+  }
+  AG.medidor = function(v, op){
+    op = op || {}; var mn = op.min || 0, mx = op.max == null ? 100 : op.max, k = Math.max(0, Math.min(1, (v - mn) / (mx - mn)));
+    var R = 40, col = op.color || "#5f7f2b", gr = op.grosor || 8;
+    var g = '<div class="medidor"' + (op.tam ? ' style="width:' + op.tam + 'px"' : "") + '><svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path class="pista" d="' + arco(R, 0, 1) + '" fill="none" stroke="rgb(23 32 15/.08)" stroke-width="' + gr + '" stroke-linecap="round"/>';
+    if (op.rango){ var a = (op.rango[0] - mn) / (mx - mn), b = (op.rango[1] - mn) / (mx - mn);
+      g += '<path d="' + arco(R + gr / 2 + 3.5, Math.max(0, a), Math.min(1, b)) + '" fill="none" stroke="#5f7f2b" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>'; }
+    if (k > 0) g += '<path class="arco" d="' + arco(R, 0, Math.max(k, .02)) + '" fill="none" stroke="' + col + '" stroke-width="' + gr + '" stroke-linecap="round"/>';
+    g += '</svg><div class="cen"><b>' + AG.fmt(v, op.dec || 0) + (op.unidad ? "<small>" + AG.h(op.unidad) + "</small>" : "") + "</b>" + (op.etiqueta ? "<span>" + AG.h(op.etiqueta) + "</span>" : "") + "</div></div>";
+    return g;
   };
 
   // Barras verticales simples. datos: [{ etiqueta, v, color }]
@@ -96,28 +123,60 @@
     }).join("") + "</div>";
   };
 
-  // Mapa de Costa Rica con los robots. onElegir(robot)
+  // Mapa de Costa Rica con los robots: parcelas suaves y pines vivos. onElegir(robot)
+  AG.colorEstado = function(e){ return e === "activo" ? "#5f7f2b" : e === "mantenimiento" ? "#5b7f95" : "rgb(23 32 15/.42)"; };
   AG.mapa = function(cont, robots, op){
     op = op || {};
-    var g = '<div class="mapa"><svg viewBox="0 0 300 210"><path d="' + AG.MAPA_CR + '" fill="#e3ddcc" stroke="rgb(23 32 15/.25)" stroke-width="1" stroke-linejoin="round"/>';
-    robots.forEach(function(r){
-      var izq = r.id === "AS02";
-      g += '<g class="pt' + (op.sel === r.id ? " sel" : "") + '" data-id="' + r.id + '"><circle class="o" cx="' + r.x + '" cy="' + r.y + '" r="6"/><circle cx="' + r.x + '" cy="' + r.y + '" r="5" fill="' + (r.estado === "activo" ? "#5f7f2b" : "#b5512d") + '"/><text x="' + (izq ? r.x - 9 : r.x + 9) + '" y="' + (r.y + 3) + '" text-anchor="' + (izq ? "end" : "start") + '" font-family="JetBrains Mono,monospace" font-size="8" fill="rgb(23 32 15/.7)">' + r.id + "</text></g>";
+    var vb = op.vista || "40 8 220 186", id = "agMp" + (++gradN), k = +vb.split(" ")[2] / 220, f = function(n){ return +(n * k).toFixed(2); };
+    var g = '<div class="mapa"><svg viewBox="' + vb + '" role="img" aria-label="Mapa de Costa Rica con ' + robots.length + ' robots">' +
+      '<defs><pattern id="' + id + 'p" width="' + f(4) + '" height="' + f(4) + '" patternUnits="userSpaceOnUse"><circle cx="' + f(1) + '" cy="' + f(1) + '" r="' + f(.45) + '" fill="rgb(23 32 15/.16)"/></pattern>' +
+      '<radialGradient id="' + id + 'g"><stop offset="0" stop-color="#5f7f2b" stop-opacity=".42"/><stop offset=".7" stop-color="#5f7f2b" stop-opacity=".16"/><stop offset="1" stop-color="#5f7f2b" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + id + 'c"><stop offset="0" stop-color="#5b7f95" stop-opacity=".38"/><stop offset="1" stop-color="#5b7f95" stop-opacity="0"/></radialGradient></defs>' +
+      '<path d="' + AG.MAPA_CR + '" fill="#fbf9f3" stroke="rgb(23 32 15/.26)" stroke-width="' + f(.8) + '" stroke-linejoin="round"/>' +
+      '<path d="' + AG.MAPA_CR + '" fill="url(#' + id + 'p)"/>';
+    // parcelas: manchas suaves y un lote alrededor de cada robot
+    robots.forEach(function(r, i){
+      var e = r.estado === "activo" ? "g" : "c", rot = (i * 47) % 180, hex = e === "g" ? "#5f7f2b" : "#5b7f95", q = Math.max(k, .6);
+      g += '<g class="parcela" transform="rotate(' + rot + " " + r.x + " " + r.y + ')"><ellipse cx="' + r.x + '" cy="' + r.y + '" rx="' + (16 * q).toFixed(1) + '" ry="' + (10 * q).toFixed(1) + '" fill="url(#' + id + e + ')"/>' +
+        '<path d="M' + (r.x - 9 * q).toFixed(1) + " " + (r.y - 3 * q).toFixed(1) + "l" + [7, -4, 9, 3, 1, 7, -8, 4, -8, -3].map(function(n, j){ return (n * q).toFixed(1) + (j % 2 ? " " : " "); }).join("") + 'z" fill="' + hex + '" fill-opacity=".18" stroke="' + hex + '" stroke-opacity=".45" stroke-width="' + f(.5) + '" stroke-dasharray="' + f(1.5) + " " + f(1) + '" stroke-linejoin="round"/></g>';
     });
-    g += '<text x="14" y="202" font-family="JetBrains Mono,monospace" font-size="7.5" letter-spacing="1.2" fill="rgb(23 32 15/.45)">COSTA RICA</text></svg></div>';
+    robots.forEach(function(r){
+      var izq = r.id === "AS02", col = AG.colorEstado(r.estado), w = f(r.id.length * 4.6 + 9), hh = f(11);
+      var lx = izq ? r.x - f(8) - w : r.x + f(8);
+      g += '<g class="pt' + (r.estado === "activo" ? " vivo" : "") + (op.sel === r.id ? " sel" : "") + '" data-id="' + r.id + '" tabindex="0" role="button" aria-label="' + AG.h(r.nombre) + ", " + AG.h(r.estado) + '">' +
+        '<circle class="o" cx="' + r.x + '" cy="' + r.y + '" r="' + f(5) + '" style="stroke:' + col + ';stroke-width:' + f(1.2) + '"/>' +
+        '<circle cx="' + r.x + '" cy="' + r.y + '" r="' + f(5.6) + '" fill="#fff"/><circle class="nucleo" cx="' + r.x + '" cy="' + r.y + '" r="' + f(3.6) + '" fill="' + col + '" style="stroke-width:' + f(1.2) + '"/>' +
+        '<g class="eti"><rect x="' + lx.toFixed(2) + '" y="' + (r.y - hh / 2).toFixed(2) + '" width="' + w + '" height="' + hh + '" rx="' + (hh / 2) + '" fill="#fff" stroke="rgb(23 32 15/.14)" stroke-width="' + f(.6) + '"/><text x="' + (lx + w / 2).toFixed(2) + '" y="' + (r.y + f(2.3)).toFixed(2) + '" text-anchor="middle" font-family="Inter Tight,system-ui,sans-serif" font-weight="600" font-size="' + f(6.4) + '" fill="#17200f">' + r.id + "</text></g></g>";
+    });
+    if (!op.vista) g += '<text x="58" y="186" font-family="Inter Tight,system-ui,sans-serif" font-weight="600" font-size="6.5" letter-spacing="1.4" fill="rgb(23 32 15/.42)">COSTA RICA</text>' +
+      '<text x="212" y="40" font-family="Inter Tight,system-ui,sans-serif" font-size="5.5" letter-spacing="1" fill="rgb(23 32 15/.35)">MAR CARIBE</text>' +
+      '<text x="60" y="140" font-family="Inter Tight,system-ui,sans-serif" font-size="5.5" letter-spacing="1" fill="rgb(23 32 15/.35)">OCÉANO PACÍFICO</text>';
+    g += "</svg></div>";
     cont.innerHTML = g;
-    [].forEach.call(cont.querySelectorAll(".pt"), function(p){ p.addEventListener("click", function(){
+    function elegir(p){
       [].forEach.call(cont.querySelectorAll(".pt"), function(x){ x.classList.toggle("sel", x === p); });
       if (op.onElegir) op.onElegir(AG.robot(p.dataset.id));
-    }); });
+    }
+    [].forEach.call(cont.querySelectorAll(".pt"), function(p){
+      p.addEventListener("click", function(){ elegir(p); });
+      p.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); elegir(p); } });
+    });
   };
 
   // ---------- Rutas ----------
   var limpiar = null;
+  var FUERA_MENU = { ajustes: 1 }; // Configuración vive al pie de la barra lateral
   function pintarMenu(actual){
-    var html = AG.orden.map(function(id){ var v = AG.vistas[id], c = v.cuenta ? v.cuenta() : 0;
-      return '<a class="navl' + (id === actual ? " on" : "") + '" href="#/' + id + '">' + AG.icono(v.icono || id) + "<span>" + AG.h(v.titulo) + "</span>" + (c ? '<span class="cnt">' + c + "</span>" : "") + "</a>"; }).join("");
-    document.getElementById("navL").innerHTML = html; document.getElementById("navM").innerHTML = html;
+    var html = AG.orden.filter(function(id){ return !FUERA_MENU[id]; }).map(function(id){ var v = AG.vistas[id], c = v.cuenta ? v.cuenta() : 0;
+      return '<a class="navl' + (id === actual ? " on" : "") + '" href="#/' + id + '"' + (id === actual ? ' aria-current="page"' : "") + ">" + AG.icono(v.icono || id) + "<span>" + AG.h(v.titulo) + "</span>" + (c ? '<span class="cnt">' + c + "</span>" : "") + "</a>"; }).join("");
+    var nl = document.getElementById("navL"); if (nl) nl.innerHTML = html;
+    var nm = document.getElementById("navM"); if (nm) nm.innerHTML = html;
+    var aj = document.getElementById("navAjustes"); if (aj){ aj.classList.toggle("on", actual === "ajustes"); if (actual === "ajustes") aj.setAttribute("aria-current", "page"); else aj.removeAttribute("aria-current"); }
+    var u = AG.usuario || {};
+    var set = function(idEl, t){ var n = document.getElementById(idEl); if (n && t != null) n.textContent = t; };
+    set("cuentaIni", u.iniciales); set("cuentaNom", u.nombre); set("cuentaFinca", u.finca ? "Finca " + u.finca : "");
+    var mg = document.getElementById("migas"), v = AG.vistas[actual];
+    if (mg && v) mg.innerHTML = "<span>Finca " + AG.h(u.finca || "") + '</span><i aria-hidden="true"></i><b>' + AG.h(v.titulo) + "</b>";
   }
   function ruta(){
     var partes = (location.hash.replace(/^#\/?/, "") || "inicio").split("/"), id = partes[0], v = AG.vistas[id];

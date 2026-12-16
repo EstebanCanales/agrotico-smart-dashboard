@@ -12,6 +12,17 @@
     { id: "seguridad", nombre: "Seguridad" },
     { id: "atajos", nombre: "Atajos de teclado" }
   ];
+  // Íconos de la navegación (trazo por atributo)
+  var ICO = {
+    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    robots: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M3 13v3M21 13v3"/>',
+    notificaciones: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    asistente: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    datos: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    seguridad: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    atajos: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'
+  };
+  function ico(id){ return '<svg class="aj-ico" viewBox="0 0 24 24" fill="none" stroke="#5f7f2b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[id] || "") + "</svg>"; }
 
   var PROVEEDORES = [
     { id: "DeepSeek", letra: "D", desc: "Económico y bueno para leer series de sensores.", nota: "Predeterminado" },
@@ -247,7 +258,7 @@
   }
 
   function resumenHtml(){
-    var it = function(tab, tag){ return '<button type="button" class="aj-res-it" data-ir-tab="' + tab + '"><span class="tag">' + tag + '</span><b class="serif" data-res-n="' + tab + '"><i class="aj-esq aj-esq-num"></i></b><span class="aj-res-nota" data-res-nota="' + tab + '"></span></button>'; };
+    var it = function(tab, tag){ return '<button type="button" class="aj-res-it" data-ir-tab="' + tab + '"><span class="tag">' + tag + '</span><b class="serif" data-res-n="' + tab + '"><i class="aj-esq aj-esq-num"></i></b><span class="aj-res-bar"><i data-res-bar="' + tab + '"></i></span><span class="aj-res-nota" data-res-nota="' + tab + '"></span></button>'; };
     return '<div class="aj-resumen" data-resumen>' + it("perfil", "Perfil completo") + it("robots", "Robots vinculados") + it("notificaciones", "Avisos activos") + "</div>";
   }
 
@@ -261,7 +272,7 @@
       var inicial = SECCIONES.some(function(s){ return s.id === params[0]; }) ? params[0] : "perfil";
       var raiz = AG.el('<div class="v-ajustes"><div class="aj-wrap">' +
         '<nav class="aj-nav" role="tablist" aria-label="Secciones de ajustes">' +
-        SECCIONES.map(function(s, i){ return '<button type="button" role="tab" data-tab="' + s.id + '" aria-controls="aj-p-' + s.id + '">' + s.nombre + '<i class="aj-punto" data-punto="' + s.id + '"></i></button>'; }).join("") +
+        SECCIONES.map(function(s, i){ return '<button type="button" role="tab" data-tab="' + s.id + '" aria-controls="aj-p-' + s.id + '">' + ico(s.id) + "<span>" + s.nombre + '</span><i class="aj-punto" data-punto="' + s.id + '"></i></button>'; }).join("") +
         '</nav><div class="aj-cuerpo">' + resumenHtml() + secPerfil() + secRobots() + secNotificaciones() + secAsistente() + secDatos() + secSeguridad() + secAtajos() + "</div></div></div>");
       el.appendChild(raiz);
       var $ = function(s){ return raiz.querySelector(s); }, $$ = function(s){ return [].slice.call(raiz.querySelectorAll(s)); };
@@ -293,15 +304,16 @@
         var c = completitud(), activos = TIPOS.filter(function(t){ return notif["tipo_" + t.id]; }).length;
         var mant = vinculados.filter(function(r){ return r.estado !== "activo"; }).length;
         var datos = {
-          perfil: { n: c.pct, suf: " %", nota: c.falta },
-          robots: { n: vinculados.length, suf: "", nota: vinculados.length ? (mant ? mant + " en mantenimiento" : "Todos activos") : "Ninguno vinculado" },
-          notificaciones: { n: activos, suf: " de " + TIPOS.length, nota: notif.silencio ? "Silencio de " + hora12(notif.desde) + " a " + hora12(notif.hasta) : "Sin horario de silencio" }
+          perfil: { n: c.pct, suf: " %", nota: c.falta, p: c.pct },
+          robots: { n: vinculados.length, suf: "", nota: vinculados.length ? (mant ? mant + " en mantenimiento" : "Todos activos") : "Ninguno vinculado", p: AG.robots.length ? vinculados.length / AG.robots.length * 100 : 0 },
+          notificaciones: { n: activos, suf: " de " + TIPOS.length, nota: notif.silencio ? "Silencio de " + hora12(notif.desde) + " a " + hora12(notif.hasta) : "Sin horario de silencio", p: TIPOS.length ? activos / TIPOS.length * 100 : 0 }
         };
         Object.keys(datos).forEach(function(k){
           var d = datos[k], b = $('[data-res-n="' + k + '"]');
           b.innerHTML = '<span class="aj-cuenta">' + d.n + "</span>" + (d.suf ? "<small>" + h(d.suf) + "</small>" : "");
           if (animar && !reducido()) AG.contar(b.querySelector(".aj-cuenta"), d.n, 0, 900);
           $('[data-res-nota="' + k + '"]').textContent = d.nota;
+          var br = $('[data-res-bar="' + k + '"]'); if (br) br.style.width = Math.max(0, Math.min(100, Math.round(d.p))) + "%";
         });
         $('[data-punto="perfil"]').classList.toggle("ver", c.pct < 100);
       }
