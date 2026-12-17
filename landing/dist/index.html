@@ -962,6 +962,18 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
 nav.top .btn,.fija .btn{white-space:nowrap;flex:none}
 /* consola de la landing: un poco más contenida */
 .panel .app.ag-skin{max-width:1180px;margin-left:auto;margin-right:auto}
+/* vidrio único: el mismo del sello de Samsung en toda la página (v41) */
+:root{--vd-bg:rgb(18 30 10/.4);--vd-blur:blur(16px) saturate(1.4);--vd-sombra:inset 0 0 0 1px rgb(255 255 255/.24),0 10px 30px -14px rgb(0 0 0/.5)}
+nav.top,.fija,.vidrio,.chip-v,.noti,.ag-vidrio,.ag-finca-k,.ag-finca-l span{background:var(--vd-bg)!important;-webkit-backdrop-filter:var(--vd-blur)!important;backdrop-filter:var(--vd-blur)!important;box-shadow:var(--vd-sombra)!important;border:0!important;color:#fff!important;text-shadow:0 1px 8px rgb(0 0 0/.25)}
+nav.top .links a,.fija .links a{color:#fff;opacity:.84;text-shadow:none}
+nav.top .links a:hover,.fija .links a:hover{opacity:1;background:rgb(255 255 255/.1)}
+nav.top .btn,.fija .btn{background:var(--lima);color:var(--tinta);text-shadow:none}
+nav.top .btn:hover,.fija .btn:hover{background:#e2f28f}
+nav.top a:focus-visible,.fija a:focus-visible{outline-color:var(--lima)}
+nav.top .marca-logo [fill="#0057A3"],.fija .marca-logo [fill="#0057A3"]{fill:#fff}
+.vidrio.lectura .suave,.lect-g span,.lect-g small{color:rgb(255 255 255/.72)!important}
+.vidrio.lectura b{color:#fff}
+.chip-v .punto-vivo,.vidrio.lectura .punto-vivo{background:var(--lima)}
 /*@@MARCA-CSS-END@@*/
 </style>
 </head>
