@@ -197,7 +197,14 @@
     try { limpiar = v.render(el, params) || null; }
     catch (e){ el.innerHTML = '<div class="aviso">No se pudo mostrar esta vista: ' + AG.h(e.message) + "</div>"; if (window.console) console.error(e); }
     window.scrollTo(0, 0);
-    var marco = document.querySelector(".marco"); if (marco) marco.scrollTop = 0;
+    var marco = document.querySelector(".marco");
+    if (marco){
+      marco.scrollTop = 0;
+      // el marco es el que se desplaza en escritorio: que reciba las teclas (flechas, Espacio, Fin)
+      if (!marco.hasAttribute("tabindex")) marco.setAttribute("tabindex", "-1");
+      var act = document.activeElement;
+      if (!act || act === document.body || !marco.contains(act) && !document.getElementById("lateral").contains(act)) { try { marco.focus({ preventScroll: true }); } catch (e) {} }
+    }
   }
   AG.arrancar = function(){ window.addEventListener("hashchange", ruta); ruta(); };
 })();
