@@ -16,7 +16,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/readme/portada.jpg" alt="Agrótico Smart, valle de cafetal renderizado en Blender" width="100%" />
+  <img src="docs/readme/banner.webp" alt="Agrótico Smart: vuelo sobre el valle de cafetal renderizado en Blender" width="100%" />
 </div>
 
 <br />
