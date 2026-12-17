@@ -6,7 +6,13 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { RowDataPacket } from "mysql2";
 
-const SECRET_KEY = "agrotico-secret-key"; // Should be in environment variables
+function getSecretKey(): string {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error("Falta la variable de entorno JWT_SECRET");
+    }
+    return secret;
+}
 
 export async function registerUser(userData: any) {
   const { nombre, email, password, telefono, ubicacion } = userData;
@@ -61,7 +67,7 @@ export async function loginUser(email: string, password: string) {
 
         const token = jwt.sign(
             { userId: user.id, email: user.email, tipo: user.tipo },
-            SECRET_KEY,
+            getSecretKey(),
             { expiresIn: "24h" }
         );
 
@@ -87,7 +93,7 @@ export async function loginUser(email: string, password: string) {
 
 export async function getProfile(token: string) {
     try {
-        const decoded = jwt.verify(token, SECRET_KEY) as { userId: string };
+        const decoded = jwt.verify(token, getSecretKey()) as { userId: string };
         const [users] = await pool.query<RowDataPacket[]>(
             "SELECT id, nombre, email, tipo, estado, ultima_actividad FROM usuarios WHERE id = ?",
             [decoded.userId]
@@ -106,7 +112,7 @@ export async function getProfile(token: string) {
 export async function logoutUser(token: string) {
     try {
         // Verificar que el token es válido antes de hacer logout
-        const decoded = jwt.verify(token, SECRET_KEY) as { userId: string };
+        const decoded = jwt.verify(token, getSecretKey()) as { userId: string };
         
         // Actualizar última actividad (opcional)
         await pool.query(
