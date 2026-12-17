@@ -33,14 +33,14 @@ clip-path:inset(calc(var(--pad) * (1 - var(--k))) round calc(var(--rad) * (1 - v
 @media(min-width:768px){.wrap{padding:0 44px}}
 
 nav.top,.fija{display:flex;align-items:center;gap:8px;height:60px;padding:0 8px 0 18px;border-radius:16px;background:rgb(246 243 235/.72);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border:1px solid rgb(255 255 255/.55);box-shadow:0 1px 0 rgb(255 255 255/.6) inset,0 12px 32px -18px rgb(23 32 15/.45)}
-nav.top{position:absolute;top:18px;left:50%;translate:-50% 0;width:min(1160px,calc(100% - 28px));z-index:6}
+nav.top{position:absolute;top:18px;left:0;right:0;margin-inline:auto;width:min(1160px,calc(100% - 28px));z-index:6}
 @media(min-width:768px){nav.top{top:24px}}
 .logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:600;font-size:19px;letter-spacing:-.035em;color:var(--tinta);text-decoration:none;margin-right:auto}
 .logo svg{width:22px;height:22px;color:var(--helecho);flex:none}
-.links{display:none;gap:2px;position:absolute;left:50%;translate:-50% 0}
+.links{display:none;gap:2px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
 .links a{color:var(--tinta);text-decoration:none;font-size:14.5px;font-weight:500;letter-spacing:-.01em;padding:9px 14px;border-radius:10px;opacity:.72;transition:opacity .2s,background .2s}
 .links a:hover{opacity:1;background:rgb(23 32 15/.06)}
-@media(min-width:900px){.links{display:flex}}
+@media(min-width:1000px){.links{display:flex}}
 .btn{display:inline-flex;align-items:center;height:44px;border-radius:11px;padding:0 18px;font-size:14.5px;font-weight:500;letter-spacing:-.01em;text-decoration:none;background:var(--tinta);color:var(--papel);transition:background .2s,transform .2s}
 .btn:hover{background:var(--musgo)}
 .btn:active{transform:scale(.98)}
@@ -60,7 +60,7 @@ h1 em{letter-spacing:-.035em}
 .lima{display:inline-flex;align-items:center;gap:12px;border-radius:999px;padding:7px 7px 7px 20px;background:var(--lima);color:var(--tinta);font-weight:500;text-decoration:none;font-size:15px}
 .lima i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tinta);color:var(--lima);font-style:normal}
 .vidrio{display:inline-flex;align-items:center;border-radius:999px;padding:13px 20px;color:#fff;border:1px solid rgb(255 255 255/.55);text-decoration:none;font-weight:500;font-size:15px;background:rgb(255 255 255/.06)}
-.bajar{position:absolute;left:50%;bottom:34px;translate:-50% 0;z-index:6;display:none;flex-direction:column;align-items:center;gap:10px;color:#fff;font-size:10px;opacity:.85}
+.bajar{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:34px;z-index:6;display:none;flex-direction:column;align-items:center;gap:10px;color:#fff;font-size:10px;opacity:.85}
 @media(min-width:1100px){.bajar{display:flex}}
 .bajar i{display:block;width:1px;height:34px;background:linear-gradient(#fff,transparent);transform-origin:top;animation:baja 2.2s ease-in-out infinite}
 @keyframes baja{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
@@ -94,8 +94,8 @@ canvas#aves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .d1{animation-delay:.35s}.d2{animation-delay:.6s}.d3{animation-delay:.85s}.d4{animation-delay:1.3s}
 
 /* ---------- nav fija que aparece después del hero ---------- */
-.fija{position:fixed;top:12px;left:50%;translate:-50% -160%;z-index:40;width:min(1160px,calc(100% - 28px));transition:translate .5s cubic-bezier(.2,.8,.2,1)}
-.fija.ver{translate:-50% 0}
+.fija{position:fixed;top:12px;left:0;right:0;margin-inline:auto;translate:0 -160%;z-index:40;width:min(1160px,calc(100% - 28px));transition:translate .5s cubic-bezier(.2,.8,.2,1)}
+.fija.ver{translate:0 0}
 
 /* ---------- secciones ---------- */
 main{position:relative;z-index:2;background:var(--papel)}
@@ -959,6 +959,9 @@ color:#fff;font-size:13.5px;line-height:1.25;letter-spacing:-.005em;text-shadow:
 
 /* línea del premio en el pie */
 .pie3 p.pie-premio{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:13.5px;line-height:1.4;color:rgb(241 237 226/.72);max-width:none}
+nav.top .btn,.fija .btn{white-space:nowrap;flex:none}
+/* consola de la landing: un poco más contenida */
+.panel .app.ag-skin{max-width:1180px;margin-left:auto;margin-right:auto}
 /*@@MARCA-CSS-END@@*/
 </style>
 </head>
