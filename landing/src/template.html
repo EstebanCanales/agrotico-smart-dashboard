@@ -1019,7 +1019,7 @@ html.cargando,html.cargando body{overflow:hidden}
     fase:function(t,v){ if(t) Q.textContent=t; if(v) target=Math.max(target,v); },
     listo:function(){ if(done) return; done=true; target=100; Q.textContent="Bienvenido al valle";
       var espera=Math.max(0,1400-(Date.now()-t0));
-      setTimeout(function(){ el.classList.add("fuera"); root.classList.remove("cargando"); setTimeout(function(){ el.remove(); },1200); },espera+380); }
+      setTimeout(function(){ el.classList.add("fuera"); root.classList.remove("cargando"); window.__cargaFuera=true; try{ window.dispatchEvent(new Event("carga-fuera")); }catch(e){} setTimeout(function(){ el.remove(); },1200); },espera+380); }
   };
   var mo=new MutationObserver(function(){ if(root.classList.contains("vivo")) window.__carga.listo(); });
   mo.observe(root,{attributes:true,attributeFilter:["class"]});

@@ -195,9 +195,16 @@ window.FLY={"intro": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
     if (VI) { INTRO = VI.duration || INTRO; }
     if (reduce) t0 -= INTRO * 1000;
     var vland = false;
+    // el vuelo espera a que se vaya la pantalla de carga, para que se vea desde el primer cuadro
+    var esperando = !reduce && !!document.getElementById("carga") && !window.__cargaFuera;
+    function arranca() {
+      if (!esperando) return; esperando = false; t0 = performance.now();
+      if (VI && !vland) { try { VI.currentTime = 0; } catch (e) {} VI.play().catch(function () {}); }
+    }
+    if (esperando) { window.addEventListener("carga-fuera", arranca); setTimeout(arranca, 60000); }
     if (VI) {
       if (reduce) { vland = true; VI.currentTime = Math.max(0, INTRO - .05); VW.play().catch(function () {}); }
-      else VI.play().catch(function () {});
+      else if (!esperando) VI.play().catch(function () {});
       VI.addEventListener("ended", function () { if (!vland) { vland = true; t0 = performance.now() - INTRO * 1000; VW.currentTime = 0; VW.play().catch(function () {}); } });
     }
     var mx = 0, my = 0, tx = 0, ty = 0;
@@ -205,6 +212,7 @@ window.FLY={"intro": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
     frame.addEventListener("pointerleave", function () { tx = 0; ty = 0; });
     if (saltar) saltar.addEventListener("click", function () {
       var now = performance.now();
+      esperando = false;
       if (VI) { if (!vland) { vland = true; VI.pause(); VI.currentTime = Math.max(0, INTRO - .05); t0 = now - INTRO * 1000; VW.currentTime = 0; VW.play().catch(function () {}); } return; }
       if ((now - t0) / 1000 < INTRO) t0 = now - INTRO * 1000;
     });
@@ -261,6 +269,7 @@ window.FLY={"intro": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
     function loop(now) {
       try {
         if (!visible && landedSet) { requestAnimationFrame(loop); return; }
+        if (esperando) t0 = now;
         var t = (now - t0) / 1000;
         if (VI && !vland) { t = Math.min(INTRO - .001, VI.currentTime); t0 = now - t * 1000; }
         var s = Math.min(1, t / INTRO);
