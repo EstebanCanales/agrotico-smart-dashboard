@@ -18,7 +18,7 @@
   AG.el = function(html){ var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
   AG.ir = function(ruta){ location.hash = "#/" + ruta; };
   AG.toast = function(txt){ var t = document.getElementById("toast"); t.textContent = txt; t.classList.add("ver"); clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove("ver"); }, 2600); };
-  AG.contar = function(el, fin, dec, dur){ dur = dur || 1100; var t0 = performance.now(); (function paso(t){ var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = AG.fmt(fin * k, dec || 0); if (k < 1) requestAnimationFrame(paso); })(t0); };
+  AG.contar = function(el, fin, dec, dur){ dur = dur || 1100; var t0 = performance.now(); (function paso(t){ var k = Math.max(0, Math.min(1, (t - t0) / dur)); k = 1 - Math.pow(1 - k, 3); el.textContent = AG.fmt(fin * k, dec || 0); if (k < 1) requestAnimationFrame(paso); })(t0); };
   // Intervalos que se limpian solos al cambiar de vista
   var timers = [];
   AG.cada = function(fn, ms){ var id = setInterval(function(){ if (!document.hidden) fn(); }, ms); timers.push(id); return id; };

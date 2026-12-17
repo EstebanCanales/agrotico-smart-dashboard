@@ -11,6 +11,7 @@
 .util-campana{position:relative;width:40px;justify-content:center;padding:8px}
 .util-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--teja);color:#fff;font:600 10px/18px var(--sans);font-style:normal;text-align:center;padding:0 4px;box-shadow:0 0 0 2px var(--hoja);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .util-n.ver{transform:scale(1)}
+.cmd[hidden],.cajon[hidden]{display:none!important}
 .cmd{position:fixed;inset:0;z-index:80;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px}
 .cmd-fondo{position:absolute;inset:0;background:rgb(23 32 15/.32);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s}
 .cmd-caja{position:relative;width:min(620px,100%);background:var(--hoja);border:1px solid var(--linea);border-radius:18px;box-shadow:0 30px 80px -20px rgb(23 32 15/.45);overflow:hidden;transform:translateY(-8px) scale(.98);opacity:0;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .18s}

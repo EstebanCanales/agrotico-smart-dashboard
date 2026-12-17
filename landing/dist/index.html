@@ -1792,7 +1792,7 @@ html.cargando,html.cargando body{overflow:hidden}
       var fin=+el.dataset.n;
       if(quieto){ el.textContent=fmt(fin); return; }
       var t0=performance.now(), dur=1400;
-      (function paso(t){var k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(fin*k));if(k<1)requestAnimationFrame(paso);})(t0);
+      (function paso(t){var k=Math.max(0,Math.min(1,(t-t0)/dur));k=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(fin*k));if(k<1)requestAnimationFrame(paso);})(t0);
     });
   }
   if('IntersectionObserver' in window && !quieto){

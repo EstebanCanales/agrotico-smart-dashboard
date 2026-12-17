@@ -43,7 +43,7 @@
     if (!el) return;
     if (reducido()){ el.textContent = AG.fmt(hasta, dec); return; }
     dur = dur || 700; const t0 = performance.now();
-    (function paso(t){ let k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = AG.fmt(desde + (hasta - desde) * k, dec); if (k < 1) requestAnimationFrame(paso); })(t0);
+    (function paso(t){ let k = Math.max(0, Math.min(1, (t - t0) / dur)); k = 1 - Math.pow(1 - k, 3); el.textContent = AG.fmt(desde + (hasta - desde) * k, dec); if (k < 1) requestAnimationFrame(paso); })(t0);
   }
   const corto = function(r){ return (r.nombre.split(" · ")[1] || r.nombre); };
   const activos = function(){ return AG.robots.filter(function(r){ return r.estado === "activo"; }); };
