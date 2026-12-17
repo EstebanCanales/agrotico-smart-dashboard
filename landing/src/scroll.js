@@ -13,11 +13,15 @@
   function unlock() { if (!locked) return; locked = false; root.classList.remove("bloq"); if (ST) ST.refresh(); }
   if (root.classList.contains("prep")) {
     lock();
-    var mo = new MutationObserver(function () {
-      if (root.classList.contains("llego") || !root.classList.contains("prep")) { unlock(); mo.disconnect(); }
-    });
+    // los 14 segundos de respaldo cuentan desde que se va la pantalla de carga
+    var reloj = null;
+    function revisa() {
+      if (root.classList.contains("llego") || !root.classList.contains("prep")) { unlock(); mo.disconnect(); return; }
+      if (!reloj && !root.classList.contains("cargando")) reloj = setTimeout(function () { unlock(); mo.disconnect(); }, 14000);
+    }
+    var mo = new MutationObserver(revisa);
     mo.observe(root, { attributes: true, attributeFilter: ["class"] });
-    setTimeout(function () { unlock(); mo.disconnect(); }, 14000);
+    revisa();
   }
 
   // palabras del manifiesto para que se enciendan con el scroll

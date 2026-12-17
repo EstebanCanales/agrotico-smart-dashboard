@@ -3,13 +3,15 @@
 // mece el pasto cercano y pone el título detrás de las lomas. Si algo falla, queda la foto por capas.
 (function () {
   var F = window.FLY;
-  if (!F || !F.intro || !F.intro.length) return;
+  function avisa() { try { window.dispatchEvent(new Event("hero-listo")); } catch (e) {} }
+  if (!F || !F.intro || !F.intro.length) { avisa(); return; }
   var NI = F.intro.length, INTRO = F.dur || 5.2;
   try { var tc = document.createElement("canvas"); if (tc.getContext("webgl") || tc.getContext("experimental-webgl")) document.documentElement.classList.add("prep"); } catch (e) {}
   var frame = document.getElementById("frame");
   var c0 = document.getElementById("gl0"), c1 = document.getElementById("gl1");
   var h1 = document.querySelector(".titulo h1"), casa = document.getElementById("casa");
-  function fail(m) { document.documentElement.classList.remove("vivo", "intro", "prep"); if (m) console.warn("3D:", m); }
+  function fail(m) { document.documentElement.classList.remove("vivo", "intro", "prep"); if (m) console.warn("3D:", m); avisa(); }
+  function fase(t, v) { try { window.__carga && window.__carga.fase(t, v); } catch (e) {} }
 
   var VS = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
   var FS = [
@@ -167,10 +169,12 @@
     });
   }
   var VI = null, VW = null;
+  fase("Preparando el vuelo", 90);
   Promise.all([document.fonts ? document.fonts.ready : Promise.resolve()]).then(function () {
     G0 = setup(c0, 0); G1 = setup(c1, 1);
     return tryVideo().then(function (V) { VI = V[0]; VW = V[1]; }, function () { VI = VW = null; });
   }).then(function () {
+    fase("Bajando al valle", 95);
     var base = [load(F.datos0), F.masc0 ? load(F.masc0) : Promise.resolve(null)];
     // sin video: el vuelo completo y el primer cuadro del viento antes de arrancar, para que no se trabe
     if (!VI) base.push(all(F.intro), WN ? load(F.wind[0]) : Promise.resolve(null));
