@@ -2432,6 +2432,22 @@ body{font-size:14px}
 .cabeza .sub{font-size:13.5px}
 @media(min-width:1200px){.principal{padding:26px 30px 40px}}
 .principal>*{width:100%;max-width:1480px;margin-left:auto;margin-right:auto}
+
+/* v43: en escritorio la app ocupa la pantalla; el menú llega siempre hasta abajo y solo se desplaza el marco */
+@media(min-width:960px){
+  html,body{height:100%;overflow:hidden}
+  .app{height:100vh;height:100dvh;min-height:0}
+  .lateral{position:relative;top:auto;height:100%;min-height:0;overflow-y:auto;scrollbar-width:none}
+  .lateral::-webkit-scrollbar{display:none}
+  .marco{height:calc(100vh - 20px);height:calc(100dvh - 20px);min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  .barra-sup{top:0}
+  body.sin-menu .marco{height:100vh;height:100dvh}
+}
+/* el avatar es un span: no hereda la columna de .cuenta span */
+.cuenta .avatar{display:grid;place-items:center;flex-direction:row}
+/* el aviso flotante no asoma abajo cuando está escondido */
+.toast{opacity:0;pointer-events:none;transition:translate .4s var(--curva),opacity .3s}
+.toast.ver{opacity:1;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -2833,6 +2849,7 @@ body{font-size:14px}
     try { limpiar = v.render(el, params) || null; }
     catch (e){ el.innerHTML = '<div class="aviso">No se pudo mostrar esta vista: ' + AG.h(e.message) + "</div>"; if (window.console) console.error(e); }
     window.scrollTo(0, 0);
+    var marco = document.querySelector(".marco"); if (marco) marco.scrollTop = 0;
   }
   AG.arrancar = function(){ window.addEventListener("hashchange", ruta); ruta(); };
 })();

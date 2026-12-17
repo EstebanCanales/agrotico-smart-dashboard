@@ -197,6 +197,7 @@
     try { limpiar = v.render(el, params) || null; }
     catch (e){ el.innerHTML = '<div class="aviso">No se pudo mostrar esta vista: ' + AG.h(e.message) + "</div>"; if (window.console) console.error(e); }
     window.scrollTo(0, 0);
+    var marco = document.querySelector(".marco"); if (marco) marco.scrollTop = 0;
   }
   AG.arrancar = function(){ window.addEventListener("hashchange", ruta); ruta(); };
 })();
