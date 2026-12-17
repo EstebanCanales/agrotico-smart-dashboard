@@ -43,7 +43,7 @@
   if (reduce) { gsap.set(frame, { "--k": 1 }); return; }
 
   // hero: primero se abren los bordes, después el texto se retira y el título se va detrás de las lomas
-  var fuera = ["#pie", "#navtop", "#ceja", "#bajar"];
+  var fuera = ["#pie", "#navtop", "#bajar"];
   var tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
