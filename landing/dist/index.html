@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+<head><script>(function(){if(!/[?&]debug/.test(location.search))return;var L=[];function sh(t){L.push(t);var d=document.getElementById("dbg");if(!d&&document.body){d=document.createElement("pre");d.id="dbg";d.setAttribute("style","position:fixed;z-index:99999;left:8px;top:8px;max-width:90vw;max-height:60vh;overflow:auto;background:#000;color:#0f0;font:12px monospace;padding:8px;white-space:pre-wrap");document.body.appendChild(d);}if(d)d.textContent=L.join("\n");}["log","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){try{sh(k+": "+[].map.call(arguments,String).join(" "));}catch(e){}return o.apply(console,arguments);};});addEventListener("error",function(e){sh("ERR: "+e.message+" @"+e.lineno);});addEventListener("unhandledrejection",function(e){sh("REJ: "+(e.reason&&e.reason.message||e.reason));});var c=document.createElement("canvas");sh("webgl: "+!!(c.getContext("webgl")||c.getContext("experimental-webgl")));setInterval(function(){sh("t="+Math.round(performance.now())+" class="+document.documentElement.className);L.length>40&&L.splice(1,L.length-30);},1500);})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
